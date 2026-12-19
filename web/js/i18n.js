@@ -78,7 +78,8 @@ const TEXTS = {
     mSaver: "Off as made. In the preset editor, choose one (Breathe, Waves, Cycle, Fire, Rain, Sparkle, Ripples, Plasma, Comet or a mix) and when it starts, 15 seconds to 30 minutes after the last hit. A hit ends it and plays.",
     mFm1Title: "FM-1 firmwares",
     mFm1: "Any FM-1 firmware that takes MIDI notes over USB is played. A firmware can do more (read the presets, light the pads its own way, switch presets): " +
-      "docs/FM1.md in the source describes it. Notes the FM-1 sends back light the pads.",
+      "<a href=\"https://github.com/substatica/pocket-pad-fm1/blob/main/docs/FM1.md\">docs/FM1.md</a> describes it. Notes the FM-1 sends back light the pads. " +
+      "<a href=\"https://substatica.github.io/felucca-pad/\">felucca-pad</a>, a version of the Felucca firmware for the FM-1, does all of it: the pads play the selected track and pick the drum lane on the step grid.",
     mRescueTitle: "If the pad does not start",
     mRescue: "Hold the two end pads of the bottom row while switching on. The pad waits in update mode, with dark pads: the <a href=\"../index.html\">flash page</a> puts the firmware back.",
     navInstall: "Install",
@@ -159,7 +160,8 @@ const TEXTS = {
     mSaver: "初期状態ではオフ。プリセットエディターで種類（Breathe、Waves、Cycle、Fire、Rain、Sparkle、Ripples、Plasma、Comet、ミックス）と、最後に叩いてから始まるまでの時間（15秒〜30分）を選びます。叩くと止まり、音も鳴ります。",
     mFm1Title: "FM-1 のファームウェア",
     mFm1: "USB で MIDI ノートを受け取る FM-1 のファームウェアなら演奏できます。ファームウェアはさらに、プリセットの読み出し、パッドの点灯、プリセットの切り替えもできます。" +
-      "詳しくはソースの docs/FM1.md にあります。FM-1 から返ってくるノートでもパッドが光ります。",
+      "詳しくは <a href=\"https://github.com/substatica/pocket-pad-fm1/blob/main/docs/FM1.md\">docs/FM1.md</a> にあります。FM-1 から返ってくるノートでもパッドが光ります。" +
+      "FM-1 用ファームウェア Felucca の派生版 <a href=\"https://substatica.github.io/felucca-pad/\">felucca-pad</a> はそのすべてに対応しています。パッドで選択中のトラックを演奏し、ステップ画面ではドラムのレーンを選べます。",
     mRescueTitle: "パッドが起動しないとき",
     mRescue: "下段の両端のパッドを押しながら電源を入れると、パッドは消灯したままアップデートモードで待機します。<a href=\"../index.html\">書き込みページ</a>でファームウェアを書き戻せます。",
     navInstall: "インストール",

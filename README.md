@@ -20,7 +20,8 @@ in the browser.
     [AliExpress](https://referrals.substatica.com/?sku=ali-express-pocket-pad)
   - Donner Starrypad Mini: [Amazon](https://referrals.substatica.com/?sku=starrypad-mini)
 - An **M-VAVE FM-1** with a firmware that is a USB MIDI device and powers the bus. Tested with X0X and
-  [felucca-pad](https://github.com/substatica/felucca-pad), a fork of Felucca that also lights the pads from the FM-1 (its
+  [felucca-pad](https://github.com/substatica/felucca-pad) ([install page](https://substatica.github.io/felucca-pad/)),
+  a fork of Felucca that also lights the pads from the FM-1 (its
   protocol, open to any FM-1 firmware, is in [docs/FM1.md](docs/FM1.md)).
 - A computer with Chrome or Edge, and a USB cable that carries data.
 
