@@ -5,7 +5,7 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
-P="${PLATFORM_DIR:-$HOME/.cache/pocket-pad-host/platform}"
+P="${PLATFORM_DIR:-$HOME/.cache/smc-pad-pocket-fm/platform}"
 BIN="$(dirname "$P")/bin"
 export PATH="$BIN:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"     # without Windows' folders
 
