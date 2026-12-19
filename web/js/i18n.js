@@ -44,8 +44,12 @@ const TEXTS = {
     stockTitle: "Back to the factory firmware",
     stock: "Not from a browser. The first install replaces the factory bootloader, and only the chip's download mode, with extra hardware, " +
       "can write the factory firmware back. That needs the backup the first-install page makes of your own pad: keep it.",
+    buyTitle: "Get a pad",
+    buy: "<ul><li>M-VAVE SMC-PAD Pocket: <a href=\"https://referrals.substatica.com/?sku=pocket-pad\" target=\"_blank\" rel=\"sponsored noopener\">Amazon</a>, <a href=\"https://referrals.substatica.com/?sku=ali-express-pocket-pad\" target=\"_blank\" rel=\"sponsored noopener\">AliExpress</a></li>" +
+      "<li>Donner Starrypad Mini: <a href=\"https://referrals.substatica.com/?sku=starrypad-mini\" target=\"_blank\" rel=\"sponsored noopener\">Amazon</a></li></ul>" +
+      "<p class=\"small\">Referral links: a purchase through them supports this project, at no extra cost to you.</p>",
     footer: "Unofficial: not made or endorsed by M-VAVE or Donner. The bootloader is from " +
-      "<a href=\"https://github.com/DRCRecoveryData/open-smc-pad-pocket\">open-smc-pad-pocket</a> (MIT).",
+      "<a href=\"https://github.com/DRCRecoveryData/open-smc-pad-pocket\">open-smc-pad-pocket</a> (MIT). Source: <a href=\"https://github.com/substatica/pocket-pad-fm1\">github.com/substatica/pocket-pad-fm1</a> (MIT).",
     // ------------------------------------------------------------------ manual
     manual: "Manual",
     mIntro: "Pocket Pad FM-1 makes the pad a USB host: plug it into an FM-1 with a USB cable and the pads play it. Plugged into a computer, it is an ordinary USB MIDI pad.",
@@ -120,8 +124,12 @@ const TEXTS = {
     stockTitle: "工場出荷時のファームウェアに戻す",
     stock: "ブラウザからはできません。初回インストールで工場出荷時のブートローダーを置き換えるため、書き戻すにはチップのダウンロードモードと追加のハードウェアが必要です。" +
       "その際には、初回インストールのページで作るご自分のパッドのバックアップが必要です。大切に保管してください。",
+    buyTitle: "パッドを入手",
+    buy: "<ul><li>M-VAVE SMC-PAD Pocket: <a href=\"https://referrals.substatica.com/?sku=pocket-pad\" target=\"_blank\" rel=\"sponsored noopener\">Amazon</a>, <a href=\"https://referrals.substatica.com/?sku=ali-express-pocket-pad\" target=\"_blank\" rel=\"sponsored noopener\">AliExpress</a></li>" +
+      "<li>Donner Starrypad Mini: <a href=\"https://referrals.substatica.com/?sku=starrypad-mini\" target=\"_blank\" rel=\"sponsored noopener\">Amazon</a></li></ul>" +
+      "<p class=\"small\">紹介リンクです。ここから購入すると、価格はそのままでこのプロジェクトの支援になります。</p>",
     footer: "非公式：M-VAVE や Donner によるもの・承認を受けたものではありません。ブートローダーは " +
-      "<a href=\"https://github.com/DRCRecoveryData/open-smc-pad-pocket\">open-smc-pad-pocket</a>（MIT）のものです。",
+      "<a href=\"https://github.com/DRCRecoveryData/open-smc-pad-pocket\">open-smc-pad-pocket</a>（MIT）のものです。ソースコード：<a href=\"https://github.com/substatica/pocket-pad-fm1\">github.com/substatica/pocket-pad-fm1</a>（MIT）",
     manual: "マニュアル",
     mIntro: "Pocket Pad FM-1 はパッドを USB ホストにします。USB ケーブルで FM-1 につなぐと、パッドで演奏できます。コンピュータにつなげば、ふつうの USB MIDI パッドです。",
     mPlayTitle: "演奏",

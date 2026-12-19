@@ -156,3 +156,14 @@ test("no text key is given twice in a language (the second would silently replac
     assert.deepEqual(keys.filter((k, i) => keys.indexOf(k) !== i), [], `${name}: keys given twice`);
   }
 });
+
+test("every page links its source", async () => {
+  const SRC = "https://github.com/substatica/pocket-pad-fm1";
+  for (const page of ["index.html", "presets.html"])
+    assert.ok(fs.readFileSync(new URL(`web/${page}`, root), "utf8").includes(`href="${SRC}"`), page);
+  for (const page of ["install/index.html", "manual/index.html"])               // their footer is a text of i18n.js
+    assert.ok(fs.readFileSync(new URL(`web/${page}`, root), "utf8").includes('data-t="footer"'), page);
+  const src = fs.readFileSync(new URL("web/js/i18n.js", root), "utf8");
+  assert.equal([...src.matchAll(/^ {4}footer: .*\n.*\n?/gm)].filter((m) => m[0].includes(`href=\\"${SRC}\\"`)).length, 2,
+    "the footer in English and Japanese");
+});

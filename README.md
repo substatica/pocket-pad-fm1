@@ -11,6 +11,10 @@ in the browser.
 
 - An **M-VAVE SMC-PAD Pocket** (factory firmware `SMC-PAD Pocket_004`) or a **Donner Starrypad Mini** (`STARRYPAD MINI_010`).
   They are the same pad: the same Sinco board, factory bootloader, chip key, board config and calibration place.
+  Where to get one (referral links: a purchase through them supports this project, at no extra cost to you):
+  - M-VAVE SMC-PAD Pocket: [Amazon](https://referrals.substatica.com/?sku=pocket-pad),
+    [AliExpress](https://referrals.substatica.com/?sku=ali-express-pocket-pad)
+  - Donner Starrypad Mini: [Amazon](https://referrals.substatica.com/?sku=starrypad-mini)
 - An **M-VAVE FM-1** with a firmware that is a USB MIDI device and powers the bus. Tested with X0X and
   [felucca-pad](https://github.com/substatica/felucca-pad), a fork of Felucca that also lights the pads from the FM-1 (its
   protocol, open to any FM-1 firmware, is in [docs/FM1.md](docs/FM1.md)).
