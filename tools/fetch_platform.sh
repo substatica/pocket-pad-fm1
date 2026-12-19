@@ -34,7 +34,8 @@ get() {     # FILE SHA DEST
     [ -e "$3/.sha256" ] && [ "$(cat "$3/.sha256")" = "$2" ] && return
     echo "downloading $1"
     mkdir -p "$3"
-    curl -fL --retry 3 -sS -o "$3/$1" "$JL/$1"
+    # (JieLi's server is far from most CI runners and resets now and then: retry every error, resume what came)
+    curl -fL --retry 10 --retry-all-errors --retry-delay 5 -C - -sS -o "$3/$1" "$JL/$1"
     echo "$2  $3/$1" | sha256sum -c
     tar -xJf "$3/$1" -C "$3"
     rm "$3/$1"
