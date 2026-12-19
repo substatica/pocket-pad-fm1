@@ -65,7 +65,7 @@ test("refusals: old firmware, too big, damaged; nothing is copied", async () => 
   await assert.rejects(U.install(l, new Uint8Array(0x42000)), (e) => e instanceof U.UpdateError && e.code === 2);
   assert.equal(pieces(pad).length, 0, "too big: not even begun");
   const bad = Uint8Array.from(fw); bad.set([1, 2, 3], 0x100);
-  await assert.rejects(U.install(l, bad), (e) => e.code === 8 && /not an SMC-PAD Pocket FM firmware/.test(e.message));
+  await assert.rejects(U.install(l, bad), (e) => e.code === 8 && /not a Pocket Pad FM-1 firmware/.test(e.message));
   pad.fm.version = null;
   await assert.rejects(U.install(l, fw), (e) => e.code === "old");
   await sleep(100);

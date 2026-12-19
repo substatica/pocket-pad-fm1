@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-// The install page (install/index.html): one button. A Pocket running SMC-PAD Pocket FM 1.0 or later is updated over
-// Web MIDI (update.js); a factory pad, an older SMC-PAD Pocket FM or a pad in update mode is sent to the flash page,
+// The install page (install/index.html): one button. A Pocket running Pocket Pad FM-1 1.0 or later is updated over
+// Web MIDI (update.js); a factory pad, an older Pocket Pad FM-1 or a pad in update mode is sent to the flash page,
 // whose steps (a backup first, a power cycle, WebUSB) cannot be one click.
 import * as C from "./core.js";
 import * as U from "./update.js";

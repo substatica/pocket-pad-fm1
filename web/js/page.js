@@ -279,7 +279,7 @@ async function load() {
     return b;
   };
   [boot, install] = [await get("boot"), await get("install")];
-  if (!fw) use(await get("app"), meta.app.file, false, `SMC-PAD Pocket FM, built ${meta.app.built}`);
+  if (!fw) use(await get("app"), meta.app.file, false, `Pocket Pad FM-1, built ${meta.app.built}`);
 }
 
 function use(bytes, file, own, label = file) {

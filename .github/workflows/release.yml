@@ -23,7 +23,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y build-essential rsync clang
       - uses: actions/cache@v4
         with:
-          path: ~/.cache/smc-pad-pocket-fm/platform
+          path: ~/.cache/pocket-pad-fm1/platform
           key: platform-${{ hashFiles('tools/fetch_platform.sh', 'patches/base/*') }}
       - name: build and test
         env:
@@ -37,7 +37,7 @@ jobs:
       - name: release files
         run: |
           mkdir -p dist
-          cp build/PocketHost.bin dist/SMC-PAD-Pocket-FM.bin
+          cp build/PocketHost.bin dist/Pocket-Pad-FM-1.bin
           cp build/base/boot.bin build/base/install.bin web/firmware/firmware.json dist/
           (cd dist && sha256sum * > SHA256SUMS)
           cat dist/SHA256SUMS
@@ -67,7 +67,7 @@ jobs:
           subject-path: dist/*
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "SMC-PAD Pocket FM ${GITHUB_REF_NAME#v}" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "Pocket Pad FM-1 ${GITHUB_REF_NAME#v}" --generate-notes
 
   pages:
     if: startsWith(github.ref, 'refs/tags/')

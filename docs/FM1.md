@@ -1,6 +1,6 @@
 # Supporting the Pocket in an FM-1 firmware
 
-This is about a Pocket that runs SMC-PAD Pocket FM, not M-VAVE's firmware.
+This is about a Pocket that runs Pocket Pad FM-1, not M-VAVE's firmware.
 Everything here is optional. A firmware that does nothing gets notes and aftertouch from the pads, like from any MIDI controller, and
 the Pocket sends it nothing else. A firmware that wants more can, over the same USB MIDI connection:
 

@@ -1,4 +1,4 @@
-// SMC-PAD Pocket FM updates itself over MIDI: the install page (web/install/) sends a new firmware in pieces, and the pad
+// Pocket Pad FM-1 updates itself over MIDI: the install page (web/install/) sends a new firmware in pieces, and the pad
 // copies it over itself only once all of it is in and checks out.
 //
 // The bytes are the same file the bootloader takes over USB (DFU alt 0): the application's app area, plain, directory

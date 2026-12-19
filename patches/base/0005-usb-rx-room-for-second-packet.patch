@@ -6,12 +6,12 @@ diff --git a/fw/smcpad/usb/dcd_br25.c b/fw/smcpad/usb/dcd_br25.c
   * (measured; docs/usb-br25.md). With 0xFF each direction uses the one buffer its address
   * register names -- though the RX FIFO can still hold a second packet: see ep_out_take().
 + *
-+ * SMC-PAD Pocket FM: each RX buffer has room for that second packet. The DMA pointer advances by
++ * Pocket Pad FM-1: each RX buffer has room for that second packet. The DMA pointer advances by
 + * a packet after each one, and ep_out_take() rewinds it from the interrupt; while interrupts
 + * are off for longer than a packet takes (a flash erase or program, milliseconds), a second
 + * packet arrives first and is written right behind the first. With 64 bytes a row, endpoint
 + * 4's second packet overwrote whatever the linker put after the array (the USB host driver's
-+ * state, in SMC-PAD Pocket FM: MIDI then went nowhere until a restart).
++ * state, in Pocket Pad FM-1: MIDI then went nowhere until a restart).
   */
  #define MAXP_REG        0xFF
  static uint8_t ep0_buf[EP0_SIZE] __attribute__((aligned(4)));

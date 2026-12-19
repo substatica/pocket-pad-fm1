@@ -1,4 +1,4 @@
-# SMC-PAD Pocket FM
+# Pocket Pad FM-1
 
 Firmware for the M-VAVE SMC-PAD Pocket with USB host mode (`PocketHost` in the file names), so that it can play an FM-1 over a USB-C cable.
 
@@ -70,8 +70,8 @@ tools/test.sh               # the host driver against a simulated controller and
 ## Install page
 
 `web/install/` is the page for everyone else, like the FM-1 firmwares' install pages: one button, English and Japanese, with a
-manual (`web/manual/`). A pad running SMC-PAD Pocket FM 1.0 or later is updated in place over Web MIDI. A factory pad, an
-older SMC-PAD Pocket FM, or a pad waiting in update mode is sent to the flash page below, because those take a backup, a
+manual (`web/manual/`). A pad running Pocket Pad FM-1 1.0 or later is updated in place over Web MIDI. A factory pad, an
+older Pocket Pad FM-1, or a pad waiting in update mode is sent to the flash page below, because those take a backup, a
 power cycle or WebUSB. Neither page can put the factory firmware back.
 
 ## Releases
@@ -122,7 +122,7 @@ Back up first with `tools/backup_stock.py`. The installer refuses a pad that doe
 
 ## Updating over MIDI
 
-From 1.0.0, SMC-PAD Pocket FM updates itself over its MIDI port: no DFU mode, no WebUSB, nothing for the player to hold.
+From 1.0.0, Pocket Pad FM-1 updates itself over its MIDI port: no DFU mode, no WebUSB, nothing for the player to hold.
 
 ```
 .venv\Scripts\python tools\midi_update.py info

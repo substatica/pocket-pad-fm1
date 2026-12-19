@@ -59,7 +59,7 @@ const stub = (mode) => `(() => {
     getFile: async () => new Blob([window.__files[n]]), remove: async () => { delete window.__files[n]; } }; };
 })()`;
 
-/** The same for the preset editor: a Pocket with SMC-PAD Pocket FM's presets (presets_test.mjs has the real code's side). */
+/** The same for the preset editor: a Pocket with Pocket Pad FM-1's presets (presets_test.mjs has the real code's side). */
 const presetStub = `(() => {
   const NAME = "SMC-PAD Pocket MIDI", ins = new Set(), state = new Set();
   const pad = window.__pad = { current: 2, menu: 0, menu2: 0, saver: [0, 8], shown: [], intro: 1, intros: [], colors: [127, 0, 0, 127, 90, 0, 0, 127, 0, 0, 40, 127], old: false, there: true, log: [], presets: [0, 1, 2, 3].map((n) => [n, 1, 1, 127, ...Array.from({ length: 16 }, (_, i) => 36 + i)]),
@@ -137,7 +137,7 @@ async function open(mode, { width = 900, height = 1150, dark = false, page: file
   await page.until(file?.startsWith("manual") ? "document.querySelector('[data-t=mIntro]')?.textContent.length > 0"
     : file ? "window.__ready && document.querySelector('#b-install') && !document.querySelector('#b-install').disabled"
     : mode === "presets" ? "window.__ready && document.querySelectorAll('.pads input').length === 16"
-    : "window.__ready && document.querySelector('#fw')?.textContent.startsWith('SMC-PAD Pocket FM')");
+    : "window.__ready && document.querySelector('#fw')?.textContent.startsWith('Pocket Pad FM-1')");
   return page;
 }
 
@@ -172,7 +172,7 @@ async function factory(mode, found, pics) {
     await p.close();
 }
 const tests = {
-  async "factory: no flashing without a backup and a tick; then all the way to SMC-PAD Pocket FM"() {
+  async "factory: no flashing without a backup and a tick; then all the way to Pocket Pad FM-1"() {
     await factory("factory", /SMC-PAD Pocket_004, the factory firmware/, true);
   },
   async "factory Donner Starrypad Mini: the same, all the way"() {
@@ -322,7 +322,7 @@ const tests = {
     assert.deepEqual(p.errors, []);
     await p.close();
   },
-  async "install page: an older SMC-PAD Pocket FM is updated over MIDI, and says so after its restart"() {
+  async "install page: an older Pocket Pad FM-1 is updated over MIDI, and says so after its restart"() {
     const p = await open("open", { page: "install/index.html" });
     const msg = () => p.js("document.querySelector('#msg').textContent"), version = await p.js("fetch('../firmware/firmware.json').then((r) => r.json()).then((m) => m.app.version)");
     assert.match(await p.js("document.querySelector('#b-install').textContent"), new RegExp(`Install ${version}`));
@@ -332,7 +332,7 @@ const tests = {
     await p.click("#b-install");
     await p.until("document.querySelector('#msg').textContent.startsWith('Sending')");
     await p.until("document.querySelector('#msg').classList.contains('good')", 60000);
-    assert.equal(await msg(), `Done: the pad runs SMC-PAD Pocket FM ${version}.`);
+    assert.equal(await msg(), `Done: the pad runs Pocket Pad FM-1 ${version}.`);
     assert.notDeepEqual(await p.js("Array.from(__pad.raw.subarray(0x9000, 0x9100))"), before, "the app area was written");
     assert.equal(await p.js("__pad.areaOk(0x9000, 0x1e08120)"), true);
     assert.equal(await p.js("__pad.log.filter((l) => l[0] === 'update' && l[1] === 0x13).length"), 1);
@@ -369,7 +369,7 @@ const tests = {
     const p = await open("presets", { page: "manual/index.html" });
     assert.deepEqual(await p.js("import('../js/i18n.js').then((I) => I.KEYS.en.filter((k) => !I.KEYS.ja.includes(k)).concat(I.KEYS.ja.filter((k) => !I.KEYS.en.includes(k))))"), [],
       "English and Japanese have the same texts");
-    assert.match(await p.js("document.querySelector('h1').textContent"), /^SMC-PAD Pocket FM: Manual$/);
+    assert.match(await p.js("document.querySelector('h1').textContent"), /^Pocket Pad FM-1: Manual$/);
     await p.click("[data-lang=ja]");
     assert.match(await p.js("document.querySelector('h1').textContent"), /マニュアル/);
     assert.match(await p.js("document.querySelector('[data-t=mColours]').textContent"), /赤の点滅/);

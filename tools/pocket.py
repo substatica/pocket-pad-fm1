@@ -5,7 +5,7 @@
   python tools/pocket.py install            check everything against the pad and stop: nothing is written
   python tools/pocket.py install --write    REPLACES the factory firmware with the open bootloader
   python tools/pocket.py flash build/PocketHost.bin
-  python tools/pocket.py log                what the USB host did since power-on (SMC-PAD Pocket FM's 'l')
+  python tools/pocket.py log                what the USB host did since power-on (Pocket Pad FM-1's 'l')
   python tools/pocket.py simulate           the install against the backup instead of a pad
 
 Needs: pip install -r tools/requirements.txt; for install, tools/build_base.sh (build/base/) and the backup that
@@ -363,7 +363,7 @@ def log():
                 return
             if line:
                 say(line)
-    die("no answer (does it run SMC-PAD Pocket FM?)")
+    die("no answer (does it run Pocket Pad FM-1?)")
 
 
 def status():

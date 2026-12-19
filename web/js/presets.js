@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// SMC-PAD Pocket FM's presets over Web MIDI, without the page. The SysEx is described in sketches/PocketHost/PocketHost.ino.
+// Pocket Pad FM-1's presets over Web MIDI, without the page. The SysEx is described in sketches/PocketHost/PocketHost.ino.
 import { OPEN_NAME, portKey } from "./core.js";
 
 export const PRESETS = 4, PADS = 16;
@@ -54,7 +54,7 @@ const SIZE = 4 + PADS, HEAD = [0xf0, 0x7d, 0x50, 0x50];
 
 export class PresetError extends Error {}
 
-/** A Pocket with SMC-PAD Pocket FM. `onnote(note, on)`: a pad is hit or let go; `onchoose(n)`: a preset was chosen on its pads. */
+/** A Pocket with Pocket Pad FM-1. `onnote(note, on)`: a pad is hit or let go; `onchoose(n)`: a preset was chosen on its pads. */
 export class PresetLink {
   /** [input, output] of the Pocket's MIDI port, or null. */
   static ports(access) {

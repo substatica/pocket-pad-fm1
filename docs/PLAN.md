@@ -3,7 +3,7 @@
 Goal: plug the Pocket into an FM-1 and play it over USB, with the Pocket as USB host and the FM-1 as an ordinary
 USB-MIDI device.
 
-Status, 2026-12-17: **working on hardware.** The Pocket runs the open bootloader and SMC-PAD Pocket FM (PocketHost in the file names), and played an FM-1 as its
+Status, 2026-12-17: **working on hardware.** The Pocket runs the open bootloader and Pocket Pad FM-1 (PocketHost in the file names), and played an FM-1 as its
 USB host on the first attempt that got as far as looking for it.
 
 ## First connection
@@ -73,7 +73,7 @@ finds a device. After unplugging, the Pocket becomes a device again without a re
 | 2 | Build the base; write the driver, sketch, installer tool and simulated tests | done |
 | 3 | Dry run of the install against this Pocket | done, nothing written |
 | 4 | Install the open bootloader | done |
-| 5 | Flash SMC-PAD Pocket FM; all 16 pads play into the computer; reflash from the running firmware | done |
+| 5 | Flash Pocket Pad FM-1; all 16 pads play into the computer; reflash from the running firmware | done |
 | 6 | Play the FM-1 | done |
 | 7 | Repeat plugging; fast rolls; unplug while holding a note; one hour of play | |
 | 8 | FM-1 firmwares: factory, murmur, flutter, tape-loops | X0X done |

@@ -1,4 +1,4 @@
-// SMC-PAD Pocket FM
+// Pocket Pad FM-1
 //
 // The Pocket as a USB MIDI controller that can also be the USB host: plugged into an FM-1 (USB-C to USB-C) it
 // plays it; plugged into a computer it is a USB MIDI device and a serial console, as any sketch is.
@@ -28,7 +28,7 @@
 #include "intros.h"
 #include "update.h"
 
-const char FIRMWARE_VERSION[] = "1.1.0";        // SMC-PAD Pocket FM's; a release is tagged v<this>
+const char FIRMWARE_VERSION[] = "1.1.0";        // Pocket Pad FM-1's; a release is tagged v<this>
 
 enum { AT_OFF, AT_PAD, AT_CHANNEL };            // pressure: not sent, polyphonic aftertouch, channel aftertouch
 
@@ -716,7 +716,7 @@ void loop() {
     switch (Serial.read()) {
       case 'l': printLog(); break;
       case 'b': smcpad_enter_bootloader(); break;
-      case 'v': Serial.print("SMC-PAD Pocket FM "); Serial.println(FIRMWARE_VERSION); break;
+      case 'v': Serial.print("Pocket Pad FM-1 "); Serial.println(FIRMWARE_VERSION); break;
       case 'u': printUsbLog(); break;
     }
   }

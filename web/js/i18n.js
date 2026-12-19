@@ -4,14 +4,14 @@
 const TEXTS = {
   en: {
     // ------------------------------------------------------------------ install page
-    title: "SMC-PAD Pocket FM",
+    title: "Pocket Pad FM-1",
     tagline: "Firmware for the M-VAVE SMC-PAD Pocket and the Donner Starrypad Mini: the pad plays an FM-1 over a USB cable.",
     steps: "<ol><li>Plug the pad into this computer with a USB cable that carries data. Unplug it from the FM-1.</li>" +
       "<li>Close other tabs and music software that use the pad.</li><li>Press <b>Install</b>. Chrome asks to use MIDI devices: allow it.</li>" +
       "<li>Keep the pad plugged in until this page says it is done (about half a minute).</li></ol>",
     install: "Install {v}",
     installAgain: "Install {v} again",
-    version: "SMC-PAD Pocket FM {v}, built {built}",
+    version: "Pocket Pad FM-1 {v}, built {built}",
     loading: "Loading the firmware…",
     ready: "",
     looking: "Looking for the pad…",
@@ -20,15 +20,15 @@ const TEXTS = {
       "<a href=\"../index.html\">Open the first-install page</a>. After that, updates happen here.",
     none: "No pad found. Check that it is switched on, plugged into this computer (not the FM-1), and that the cable carries data. " +
       "If its pads stay dark, it is waiting in update mode: use the <a href=\"../index.html\">flash page</a>.",
-    old: "This pad runs an SMC-PAD Pocket FM from before updates over MIDI. Update it once on the <a href=\"../index.html\">flash page</a>; after that, this page does it.",
-    current: "This pad already runs SMC-PAD Pocket FM {v}. Press the button again to install it again.",
-    newer: "This pad runs SMC-PAD Pocket FM {v}, newer than {ours}. Press the button again to install {ours} anyway.",
-    sending: "Sending SMC-PAD Pocket FM {v} (the pad has {from})… {pct}%",
+    old: "This pad runs a Pocket Pad FM-1 from before updates over MIDI. Update it once on the <a href=\"../index.html\">flash page</a>; after that, this page does it.",
+    current: "This pad already runs Pocket Pad FM-1 {v}. Press the button again to install it again.",
+    newer: "This pad runs Pocket Pad FM-1 {v}, newer than {ours}. Press the button again to install {ours} anyway.",
+    sending: "Sending Pocket Pad FM-1 {v} (the pad has {from})… {pct}%",
     restarting: "Everything arrived and checked. The pad now copies the firmware and restarts. <b>Do not unplug it.</b>",
     notBack: "The pad has not come back. Wait a few seconds and press the button to check. If its pads stay dark, it is waiting in update mode: " +
       "use the <a href=\"../index.html\">flash page</a> to put the firmware back.",
     odd: "The pad came back with {v}, not the new firmware. Try again.",
-    done: "Done: the pad runs SMC-PAD Pocket FM {v}.",
+    done: "Done: the pad runs Pocket Pad FM-1 {v}.",
     failed: "Nothing was changed on the pad: {why}",
     noFiles: "The firmware did not load. Reload the page.",
     browser: "This browser has no Web MIDI. Open this page in Chrome or Edge on a computer.",
@@ -48,7 +48,7 @@ const TEXTS = {
       "<a href=\"https://github.com/DRCRecoveryData/open-smc-pad-pocket\">open-smc-pad-pocket</a> (MIT).",
     // ------------------------------------------------------------------ manual
     manual: "Manual",
-    mIntro: "SMC-PAD Pocket FM makes the pad a USB host: plug it into an FM-1 with a USB cable and the pads play it. Plugged into a computer, it is an ordinary USB MIDI pad.",
+    mIntro: "Pocket Pad FM-1 makes the pad a USB host: plug it into an FM-1 with a USB cable and the pads play it. Plugged into a computer, it is an ordinary USB MIDI pad.",
     mPlayTitle: "Playing",
     mPlay: "<p>The pad starts as a USB MIDI device. While no computer is using it, it checks every 2 seconds for a USB device. If one is there, the pad becomes its host; " +
       "unplug it and the pad is a device again. An FM-1 needs nothing special: its firmware only has to take MIDI notes over USB.</p>" +
@@ -80,14 +80,14 @@ const TEXTS = {
     back: "Install and update",
   },
   ja: {
-    title: "SMC-PAD Pocket FM",
+    title: "Pocket Pad FM-1",
     tagline: "M-VAVE SMC-PAD Pocket と Donner Starrypad Mini 用のファームウェア：USB ケーブル1本でパッドから FM-1 を演奏できます。",
     steps: "<ol><li>データ通信に対応した USB ケーブルで、パッドをこのコンピュータにつなぎます。FM-1 からは外してください。</li>" +
       "<li>パッドを使っているほかのタブや音楽ソフトを閉じます。</li><li><b>インストール</b>を押します。Chrome が MIDI デバイスの使用を求めたら許可してください。</li>" +
       "<li>完了と表示されるまで（30秒ほど）パッドを抜かないでください。</li></ol>",
     install: "{v} をインストール",
     installAgain: "{v} を再インストール",
-    version: "SMC-PAD Pocket FM {v}（ビルド {built}）",
+    version: "Pocket Pad FM-1 {v}（ビルド {built}）",
     loading: "ファームウェアを読み込んでいます…",
     ready: "",
     looking: "パッドを探しています…",
@@ -96,15 +96,15 @@ const TEXTS = {
       "<a href=\"../index.html\">初回インストールのページ</a>を開いてください。その後のアップデートはこのページでできます。",
     none: "パッドが見つかりません。電源が入っているか、FM-1 ではなくこのコンピュータにつながっているか、ケーブルがデータ通信に対応しているか確認してください。" +
       "パッドが消灯したままなら、アップデートモードで待機しています。<a href=\"../index.html\">書き込みページ</a>を使ってください。",
-    old: "このパッドの SMC-PAD Pocket FM は MIDI でのアップデートに対応する前の版です。一度だけ<a href=\"../index.html\">書き込みページ</a>で更新してください。以後はこのページで更新できます。",
-    current: "このパッドはすでに SMC-PAD Pocket FM {v} です。もう一度ボタンを押すと再インストールします。",
-    newer: "このパッドは {ours} より新しい SMC-PAD Pocket FM {v} です。それでも {ours} を入れる場合は、もう一度ボタンを押してください。",
-    sending: "SMC-PAD Pocket FM {v} を送信中（現在は {from}）… {pct}%",
+    old: "このパッドの Pocket Pad FM-1 は MIDI でのアップデートに対応する前の版です。一度だけ<a href=\"../index.html\">書き込みページ</a>で更新してください。以後はこのページで更新できます。",
+    current: "このパッドはすでに Pocket Pad FM-1 {v} です。もう一度ボタンを押すと再インストールします。",
+    newer: "このパッドは {ours} より新しい Pocket Pad FM-1 {v} です。それでも {ours} を入れる場合は、もう一度ボタンを押してください。",
+    sending: "Pocket Pad FM-1 {v} を送信中（現在は {from}）… {pct}%",
     restarting: "すべて届き、確認できました。パッドがファームウェアをコピーして再起動します。<b>抜かないでください。</b>",
     notBack: "パッドが戻ってきません。数秒待ってからボタンを押して確認してください。消灯したままなら、アップデートモードで待機しています。" +
       "<a href=\"../index.html\">書き込みページ</a>でファームウェアを書き戻してください。",
     odd: "パッドは新しいファームウェアではなく {v} で起動しました。もう一度お試しください。",
-    done: "完了：パッドは SMC-PAD Pocket FM {v} で動いています。",
+    done: "完了：パッドは Pocket Pad FM-1 {v} で動いています。",
     failed: "パッドは何も変更されていません：{why}",
     noFiles: "ファームウェアを読み込めませんでした。ページを再読み込みしてください。",
     browser: "このブラウザは Web MIDI に対応していません。コンピュータの Chrome か Edge で開いてください。",
@@ -123,7 +123,7 @@ const TEXTS = {
     footer: "非公式：M-VAVE や Donner によるもの・承認を受けたものではありません。ブートローダーは " +
       "<a href=\"https://github.com/DRCRecoveryData/open-smc-pad-pocket\">open-smc-pad-pocket</a>（MIT）のものです。",
     manual: "マニュアル",
-    mIntro: "SMC-PAD Pocket FM はパッドを USB ホストにします。USB ケーブルで FM-1 につなぐと、パッドで演奏できます。コンピュータにつなげば、ふつうの USB MIDI パッドです。",
+    mIntro: "Pocket Pad FM-1 はパッドを USB ホストにします。USB ケーブルで FM-1 につなぐと、パッドで演奏できます。コンピュータにつなげば、ふつうの USB MIDI パッドです。",
     mPlayTitle: "演奏",
     mPlay: "<p>パッドは USB MIDI デバイスとして起動します。コンピュータが使っていない間は、2秒ごとに USB デバイスを探します。見つかるとそのホストになり、" +
       "外すとデバイスに戻ります。FM-1 側は、USB で MIDI ノートを受け取るファームウェアであれば特別な対応はいりません。</p>" +

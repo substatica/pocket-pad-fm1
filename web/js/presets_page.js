@@ -194,7 +194,7 @@ async function connect() {
   } catch (e) {
     l.close();
     if (!(e instanceof P.PresetError)) throw e;
-    return msg("connect", "The Pocket is there, but its firmware did not answer. Close other programs that use it, or install the current SMC-PAD Pocket FM with the flash page.", "bad");
+    return msg("connect", "The Pocket is there, but its firmware did not answer. Close other programs that use it, or install the current Pocket Pad FM-1 with the flash page.", "bad");
   }
   const kept = edit.map((p, n) => (dirty(n) ? p : null));       // edits from before an unplugging
   saved = r.presets;

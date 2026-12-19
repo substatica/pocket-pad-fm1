@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Update SMC-PAD Pocket FM over MIDI, as the web page does (web/js/update.js; the pad's side: sketches/PocketHost/update.h).
+"""Update Pocket Pad FM-1 over MIDI, as the web page does (web/js/update.js; the pad's side: sketches/PocketHost/update.h).
 
     python tools/midi_update.py info
     python tools/midi_update.py install build/PocketHost.bin
@@ -48,7 +48,7 @@ class Pad:
         ins = [n for n in mido.get_input_names() if re.search(r"smc-pad pocket midi", n, re.I)]
         ins.sort(key=lambda n: bool(re.match(r"MIDI(IN|OUT)\d", n)))
         if not ins:
-            sys.exit(f"no SMC-PAD Pocket FM among {mido.get_input_names()} (is a browser tab holding it?)")
+            sys.exit(f"no Pocket Pad FM-1 among {mido.get_input_names()} (is a browser tab holding it?)")
         key = lambda n: re.sub(r"MIDI(IN|OUT)", "", n).rsplit(" ", 1)[0]
         outs = [n for n in mido.get_output_names() if key(n) == key(ins[0])]
         self.inp, self.out = mido.open_input(ins[0]), mido.open_output(outs[0])
@@ -85,7 +85,7 @@ def main():
     about = pad.info()
     if about is None:
         sys.exit("the Pocket does not answer: its firmware has no MIDI updater (use tools/pocket.py flash)")
-    print(f"SMC-PAD Pocket FM {about['version']}, updater {about['protocol']}, last update: {about['last']}, "
+    print(f"Pocket Pad FM-1 {about['version']}, updater {about['protocol']}, last update: {about['last']}, "
           f"room: {about['largest']} bytes")
     if a.cmd == "info":
         return
@@ -122,7 +122,7 @@ def main():
         pad.inp.close()
         pad.out.close()
         if about:
-            print(f"back: SMC-PAD Pocket FM {about['version']}, last update: {about['last']}")
+            print(f"back: Pocket Pad FM-1 {about['version']}, last update: {about['last']}")
             return
     sys.exit("the Pocket did not come back in 30 s: if its pads are dark it waits in DFU mode; use tools/pocket.py flash")
 

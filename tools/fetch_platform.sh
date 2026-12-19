@@ -2,12 +2,12 @@
 # Fetch the firmware this project builds on, at pinned commits, with JieLi's compiler, and apply patches/base/*.patch.
 #   DRCRecoveryData/open-smc-pad-pocket (MIT), its submodules the build needs, JieLi's Linux toolchain (from JieLi,
 #   checked by SHA-256 as the base's own CI does).
-# Linux x86-64 or WSL. Goes to $PLATFORM_DIR (default: ~/.cache/smc-pad-pocket-fm/platform, off the slow /mnt/c).
+# Linux x86-64 or WSL. Goes to $PLATFORM_DIR (default: ~/.cache/pocket-pad-fm1/platform, off the slow /mnt/c).
 # Run again any time: what is there is kept, and the patched files are reset first.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
-P="${PLATFORM_DIR:-$HOME/.cache/smc-pad-pocket-fm/platform}"
+P="${PLATFORM_DIR:-$HOME/.cache/pocket-pad-fm1/platform}"
 BASE_REPO=https://github.com/DRCRecoveryData/open-smc-pad-pocket
 BASE_SHA=f84ab27447431dfa19af9b9e7159e613cd7f7736
 SUBMODULES="sdk/fw-AC63_BT_SDK third_party/tinyusb third_party/ArduinoCore-API"

@@ -21,7 +21,7 @@ FILES = {"app": "build/PocketHost.bin", "boot": "build/base/boot.bin", "install"
 
 
 def firmware_version():
-    """SMC-PAD Pocket FM's version, as the sketch says it (FIRMWARE_VERSION) and answers it over MIDI."""
+    """Pocket Pad FM-1's version, as the sketch says it (FIRMWARE_VERSION) and answers it over MIDI."""
     m = re.search(r'FIRMWARE_VERSION\[\] = "([^"]+)"', (ROOT / "sketches/PocketHost/PocketHost.ino").read_text(encoding="utf-8"))
     return m.group(1)
 

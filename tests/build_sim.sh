@@ -3,7 +3,7 @@
 # Needs tools/fetch_platform.sh, and clang or g++. Linux x86-64 or WSL.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
-P="${PLATFORM_DIR:-$HOME/.cache/smc-pad-pocket-fm/platform}"
+P="${PLATFORM_DIR:-$HOME/.cache/pocket-pad-fm1/platform}"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 mkdir "$T/sketch" "$T/bin"
 for c in clang:gcc clang++:g++; do          # with memory checks, also when linking

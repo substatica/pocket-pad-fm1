@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// SMC-PAD Pocket FM updating itself over MIDI: the page's side of sketches/PocketHost/update.h. Over a PresetLink
+// Pocket Pad FM-1 updating itself over MIDI: the page's side of sketches/PocketHost/update.h. Over a PresetLink
 // (presets.js); the pad checks everything again, and copies the new firmware over itself only when all of it is in.
 import { PresetError } from "./presets.js";
 
@@ -15,7 +15,7 @@ export const RESULTS = {
   5: "A piece did not read back from the Pocket's flash as it was sent.",
   6: "A piece arrived out of order.",
   7: "The firmware did not arrive whole: its checksum is wrong.",
-  8: "This file is not an SMC-PAD Pocket FM firmware the Pocket can start.",
+  8: "This file is not a Pocket Pad FM-1 firmware the Pocket can start.",
   9: "The Pocket had no update going.",
 };
 
@@ -55,7 +55,7 @@ export const pieceMessage = (fw, offset) => [0x12, ...put7(offset, 3), ...pack7(
 export const finishMessage = () => [0x13];
 
 /** { protocol, last: 0 none | 1 done | 2 problems, largest, version } of the firmware the pad runs; null when it has no
- * updater (SMC-PAD Pocket FM before 1.0 does not answer). */
+ * updater (Pocket Pad FM-1 before 1.0 does not answer). */
 export async function info(link, ms = 1000) {
   let r;
   try {

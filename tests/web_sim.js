@@ -61,7 +61,7 @@ export class FakePocket {
     this.log = [];
     this.listeners = new Set();
     this.delay = 0;
-    this.fm = { version: "1.0.0", last: 0 };            // SMC-PAD Pocket FM's updater; version null: one without
+    this.fm = { version: "1.0.0", last: 0 };            // Pocket Pad FM-1's updater; version null: one without
   }
   get app() {                                           // what the uboot starts
     return appDirHead(this.raw.subarray(0, SECTOR)).target;
@@ -130,7 +130,7 @@ export class FakePocket {
     } else return;
     answer(0, Uint8Array.of(0));
   }
-  // ------------------------------------------------------------------ SMC-PAD Pocket FM updating itself (update.h)
+  // ------------------------------------------------------------------ Pocket Pad FM-1 updating itself (update.h)
   update([code, ...b]) {
     const fm = this.fm, say = (...r) => setTimeout(() => this.listeners.forEach((f) => f({ data: Uint8Array.of(0xf0, 0x7d, 0x50, 0x50, code + 0x40, ...r, 0xf7) })), this.delay);
     const get7 = (x) => x.reduceRight((v, y) => v * 128 + y, 0), put7 = (v, n) => Array.from({ length: n }, (_, i) => Math.floor(v / 2 ** (7 * i)) & 0x7f);
