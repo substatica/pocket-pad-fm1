@@ -69,7 +69,7 @@ const TEXTS = {
       "<li><b>In the browser:</b> the <a href=\"../presets.html\">preset editor</a> edits the presets, the colours (a palette for each FM-1 colour, or your own) and the screen saver.</li></ul>" +
       "<p>Flashing and updating leave the presets alone.</p>",
     mIntroTitle: "Intro",
-    mIntro: "At power-on the pads play a short animation in the palette's colours, then their own lights fade in. Sweep as made; in the preset editor choose Count-in, Level meter, Drum hit, Arpeggio or none. A hit ends it at once and plays its note.",
+    mIntroAnim: "At power-on the pads play a short animation in the palette's colours, then their own lights fade in. Sweep as made; in the preset editor choose Count-in, Level meter, Drum hit, Arpeggio or none. A hit ends it at once and plays its note.",
     mSaverTitle: "Screen saver",
     mSaver: "Off as made. In the preset editor, choose one (Breathe, Waves, Cycle, Fire, Rain, Sparkle, Ripples, Plasma, Comet or a mix) and when it starts, 15 seconds to 30 minutes after the last hit. A hit ends it and plays.",
     mFm1Title: "FM-1 firmwares",
@@ -144,7 +144,7 @@ const TEXTS = {
       "<li><b>ブラウザで：</b><a href=\"../presets.html\">プリセットエディター</a>でプリセット、色（FM-1 の各カラーに合わせたパレットか自分の色）、スクリーンセーバーを編集できます。</li></ul>" +
       "<p>書き込みやアップデートをしてもプリセットは消えません。</p>",
     mIntroTitle: "イントロ",
-    mIntro: "電源を入れると、パッドがパレットの色で短いアニメーションを再生し、その後いつもの明かりがフェードインします。初期設定は Sweep。プリセットエディターで Count-in、Level meter、Drum hit、Arpeggio、またはなしを選べます。パッドを叩くとすぐに終わり、その音が鳴ります。",
+    mIntroAnim: "電源を入れると、パッドがパレットの色で短いアニメーションを再生し、その後いつもの明かりがフェードインします。初期設定は Sweep。プリセットエディターで Count-in、Level meter、Drum hit、Arpeggio、またはなしを選べます。パッドを叩くとすぐに終わり、その音が鳴ります。",
     mSaverTitle: "スクリーンセーバー",
     mSaver: "初期状態ではオフ。プリセットエディターで種類（Breathe、Waves、Cycle、Fire、Rain、Sparkle、Ripples、Plasma、Comet、ミックス）と、最後に叩いてから始まるまでの時間（15秒〜30分）を選びます。叩くと止まり、音も鳴ります。",
     mFm1Title: "FM-1 のファームウェア",

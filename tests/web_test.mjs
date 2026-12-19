@@ -146,3 +146,13 @@ sys.stdout.buffer.write(bytes(s.raw))`;
   const app = real("build/PocketHost.bin");
   assert.ok(SMCPAD.validateAppArea(app).ok);
 });
+
+test("no text key is given twice in a language (the second would silently replace the first)", () => {
+  const src = fs.readFileSync(new URL("web/js/i18n.js", root), "utf8");
+  const [en, ja] = src.slice(src.indexOf("const TEXTS")).split(/\n  ja: \{/);
+  for (const [name, part] of [["en", en], ["ja", ja.slice(0, ja.indexOf("\n  },"))]]) {
+    const keys = [...part.matchAll(/^ {4}(\w+):/gm)].map((m) => m[1]);
+    assert.ok(keys.length > 40, `${name}: keys found`);
+    assert.deepEqual(keys.filter((k, i) => keys.indexOf(k) !== i), [], `${name}: keys given twice`);
+  }
+});
