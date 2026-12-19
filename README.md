@@ -5,6 +5,10 @@ and its 16 pads play the FM-1, with velocity and aftertouch, no computer in betw
 ordinary USB MIDI pad. Four presets, palettes to match the FM-1's colours, a power-on intro and screen savers, all set
 in the browser.
 
+**[Install it from your browser](https://substatica.github.io/pocket-pad-fm1/install/)** ·
+[Manual](https://substatica.github.io/pocket-pad-fm1/manual/) ·
+[Preset editor](https://substatica.github.io/pocket-pad-fm1/presets.html)
+
 **Unofficial.** Not made, supported or endorsed by M-VAVE, Donner or JieLi. Installing it is at your own risk.
 
 ## What you need
@@ -22,8 +26,8 @@ in the browser.
 
 ## Install
 
-Open the install page, `https://substatica.github.io/pocket-pad-fm1/install/`, and follow it. A pad that already runs
-Pocket Pad FM-1 is updated there with one button, over MIDI. A pad with its factory firmware is sent to the flash page,
+Open the **[install page](https://substatica.github.io/pocket-pad-fm1/install/)** in Chrome or Edge and follow it. A pad that already runs
+Pocket Pad FM-1 is updated there with one button, over MIDI. A pad with its factory firmware is sent to the [flash page](https://substatica.github.io/pocket-pad-fm1/),
 which first saves a backup of the pad to your computer, then installs the open bootloader and the firmware.
 
 **The first install is one-way.** The bootloader cannot put the factory firmware back; that takes the chip's ROM download
