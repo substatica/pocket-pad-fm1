@@ -1,14 +1,45 @@
 # Pocket Pad FM-1
 
-Firmware for the M-VAVE SMC-PAD Pocket with USB host mode (`PocketHost` in the file names), so that it can play an FM-1 over a USB-C cable.
+Open firmware for the M-VAVE SMC-PAD Pocket that makes it a USB host: plug it into an M-VAVE FM-1 with a USB-C cable
+and its 16 pads play the FM-1, with velocity and aftertouch, no computer in between. Plugged into a computer it is an
+ordinary USB MIDI pad. Four presets, palettes to match the FM-1's colours, a power-on intro and screen savers, all set
+in the browser.
 
-The **Donner Starrypad Mini** is the same pad: the same Sinco board, factory bootloader, chip key, board config and
-calibration place (its firmware says `STARRYPAD MINI_010`, the M-VAVE's `SMC-PAD Pocket_004`). On 2026-12-18 one was
-backed up, given the open bootloader and flashed with `tools/pocket.py`, exactly as the M-VAVE was; afterwards it is an
-"SMC-PAD Pocket MIDI" too.
+**Unofficial.** Not made, supported or endorsed by M-VAVE, Donner or JieLi. Installing it is at your own risk.
 
-**Status, 2026-12-17: works. The Pocket has played an FM-1 (running X0X) over a USB cable as its host.** Longer use is still to be tested.
-[docs/PLAN.md](docs/PLAN.md) has the research, the risks and the next steps.
+## What you need
+
+- An **M-VAVE SMC-PAD Pocket** (factory firmware `SMC-PAD Pocket_004`) or a **Donner Starrypad Mini** (`STARRYPAD MINI_010`).
+  They are the same pad: the same Sinco board, factory bootloader, chip key, board config and calibration place.
+- An **M-VAVE FM-1** with a firmware that is a USB MIDI device and powers the bus. Tested with X0X and
+  [felucca-pad](https://github.com/substatica/felucca-pad), a fork of Felucca that also lights the pads from the FM-1 (its
+  protocol, open to any FM-1 firmware, is in [docs/FM1.md](docs/FM1.md)).
+- A computer with Chrome or Edge, and a USB cable that carries data.
+
+## Install
+
+Open the install page, `https://substatica.github.io/pocket-pad-fm1/install/`, and follow it. A pad that already runs
+Pocket Pad FM-1 is updated there with one button, over MIDI. A pad with its factory firmware is sent to the flash page,
+which first saves a backup of the pad to your computer, then installs the open bootloader and the firmware.
+
+**The first install is one-way.** The bootloader cannot put the factory firmware back; that takes the chip's ROM download
+mode and extra hardware (see [docs/PLAN.md](docs/PLAN.md)). Keep the backup the flash page gives you: it holds your pad's
+own calibration.
+
+## Status
+
+Works on hardware. Both pads above were installed (with `tools/pocket.py`) and play an FM-1 over USB; updates over MIDI
+work on a real pad. The flash page's install from the factory firmware passes its tests against a simulated pad but has
+not yet been run on a factory pad. [docs/PLAN.md](docs/PLAN.md) has the research and the open risks.
+
+## Licence and credits
+
+MIT, except the USB host driver in `fw/usb/` (MPL-2.0). Built on
+[open-smc-pad-pocket](https://github.com/DRCRecoveryData/open-smc-pad-pocket) and
+[12-Step Program](https://github.com/nzimas/12-step-program); the USB host driver is ported from felucca-bsp's, as
+carried in tape-loops-fm1 (Adrien Tibi, Kerem Kilic). Details in [NOTICE](NOTICE) and [LICENSE](LICENSE).
+
+The rest of this page is for building and changing it.
 
 ## How it behaves
 

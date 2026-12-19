@@ -40,7 +40,7 @@ jobs:
         run: |
           mkdir -p dist
           cp build/PocketHost.bin dist/Pocket-Pad-FM-1.bin
-          cp build/base/boot.bin build/base/install.bin web/firmware/firmware.json dist/
+          cp build/base/boot.bin build/base/install.bin web/firmware/firmware.json LICENSE NOTICE dist/
           (cd dist && sha256sum * > SHA256SUMS)
           cat dist/SHA256SUMS
       - uses: actions/upload-artifact@v4

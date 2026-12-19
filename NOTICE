@@ -1,4 +1,6 @@
-Unofficial. Not affiliated with or endorsed by M-VAVE or JieLi.
+Unofficial. Not affiliated with or endorsed by M-VAVE, Donner or JieLi.
+
+Pocket Pad FM-1: MIT (LICENSE), except as listed here.
 
 fw/usb/usb_host_br25.c, usb_host_br25.h, usb_host_desc.h: MPL-2.0 (https://mozilla.org/MPL/2.0/).
   Ported from felucca-bsp's chip/usb_host.c and chip/usb_host_desc.h, as carried in tape-loops-fm1 with flutter's
