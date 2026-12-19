@@ -167,3 +167,15 @@ test("every page links its source", async () => {
   assert.equal([...src.matchAll(/^ {4}footer: .*\n.*\n?/gm)].filter((m) => m[0].includes(`href=\\"${SRC}\\"`)).length, 2,
     "the footer in English and Japanese");
 });
+
+test("every page has the same navigation, in the same order, and marks itself", () => {
+  const nav = (page) => {
+    const html = fs.readFileSync(new URL(`web/${page}`, root), "utf8"), n = html.match(/<nav>(.*)<\/nav>/)[1];
+    const at = new URL(page, "https://x/");
+    return [...n.matchAll(/<a href="([^"]+)"([^>]*)>/g)].map(([, h, rest]) => new URL(h, at).pathname + (rest.includes("aria-current") ? " *" : ""));
+  };
+  const pages = { "install/index.html": "/install/index.html", "index.html": "/index.html", "presets.html": "/presets.html",
+    "manual/index.html": "/manual/index.html" };
+  for (const [page, self] of Object.entries(pages))
+    assert.deepEqual(nav(page), Object.values(pages).map((p) => p + (p === self ? " *" : "")), page);
+});

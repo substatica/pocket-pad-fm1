@@ -81,7 +81,9 @@ const TEXTS = {
       "docs/FM1.md in the source describes it. Notes the FM-1 sends back light the pads.",
     mRescueTitle: "If the pad does not start",
     mRescue: "Hold the two end pads of the bottom row while switching on. The pad waits in update mode, with dark pads: the <a href=\"../index.html\">flash page</a> puts the firmware back.",
-    back: "Install and update",
+    navInstall: "Install",
+    navFlash: "Back up and flash",
+    navPresets: "Presets",
   },
   ja: {
     title: "Pocket Pad FM-1",
@@ -160,7 +162,9 @@ const TEXTS = {
       "詳しくはソースの docs/FM1.md にあります。FM-1 から返ってくるノートでもパッドが光ります。",
     mRescueTitle: "パッドが起動しないとき",
     mRescue: "下段の両端のパッドを押しながら電源を入れると、パッドは消灯したままアップデートモードで待機します。<a href=\"../index.html\">書き込みページ</a>でファームウェアを書き戻せます。",
-    back: "インストールとアップデート",
+    navInstall: "インストール",
+    navFlash: "バックアップと書き込み",
+    navPresets: "プリセット",
   },
 };
 
