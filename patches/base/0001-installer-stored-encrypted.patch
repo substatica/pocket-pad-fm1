@@ -1,0 +1,20 @@
+diff --git a/host/install_from_stock.py b/host/install_from_stock.py
+index 3b7de0c..a1b03a1 100644
+--- a/host/install_from_stock.py
++++ b/host/install_from_stock.py
+@@ -150,8 +150,13 @@ def main():
+         say("   note: the target area was not blank (an earlier attempt?): it gets erased")
+ 
+     say("== writing the installer and the staging area")
+-    # the installer runs above the window, so what SINCO writes is what the CPU fetches
+-    raw = installer if INSTALL_DIR >= vm_flash else J.sfc_encrypt_at(installer, INSTALL_DIR)
++    # At power-up the uboot sets the SFC window from the directory it boots, here the
++    # installer's own: its VM entry is relative to INSTALL_DIR, so the installer's code always
++    # lies below the boundary and is fetched decrypted. It must be stored encrypted on every
++    # board. (Comparing INSTALL_DIR with the stock firmware's window stored it in plaintext on
++    # the Pocket, whose VM starts at 0x26000: the CPU fetched garbage and the pad stayed dark.)
++    # SINCO writes are raw, so this lands as written.
++    raw = J.sfc_encrypt_at(installer, INSTALL_DIR)
+     pad.write(INSTALL_DIR, raw)
+     pad.write(STAGE, stage)
+     if not a.dry_run:

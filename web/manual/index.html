@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMC-PAD Pocket FM: manual</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main>
+<header class="top">
+  <nav><a href="../install/index.html" data-t="back"></a> <a href="index.html" aria-current="page" data-t="manual"></a> <a href="../presets.html">Presets</a></nav>
+  <div class="lang" role="group" aria-label="Language"><button class="plain" data-lang="en">EN</button><button class="plain" data-lang="ja">日本語</button></div>
+</header>
+<h1><span data-t="title"></span>: <span data-t="manual"></span></h1>
+<p data-t="mIntro"></p>
+<section class="card"><h2 data-t="mPlayTitle"></h2><div data-t="mPlay"></div></section>
+<section class="card"><h2 data-t="mColoursTitle"></h2><div data-t="mColours"></div></section>
+<section class="card"><h2 data-t="mPresetsTitle"></h2><div data-t="mPresets"></div></section>
+<section class="card"><h2 data-t="mIntroTitle"></h2><p data-t="mIntro"></p></section>
+<section class="card"><h2 data-t="mSaverTitle"></h2><p data-t="mSaver"></p></section>
+<section class="card"><h2 data-t="mFm1Title"></h2><p data-t="mFm1"></p></section>
+<section class="card"><h2 data-t="mRescueTitle"></h2><p data-t="mRescue"></p></section>
+<p class="small" data-t="footer"></p>
+</main>
+<script type="module">
+import { t, setLang, lang } from "../js/i18n.js";
+const translate = () => {
+  document.documentElement.lang = lang();
+  document.querySelectorAll("[data-t]").forEach((e) => { e.innerHTML = t(e.dataset.t); });
+  document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang())));
+};
+document.querySelectorAll("[data-lang]").forEach((b) => { b.onclick = () => { setLang(b.dataset.lang); translate(); }; });
+translate();
+</script>
+</body>
+</html>

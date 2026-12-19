@@ -1,0 +1,10 @@
+# M-VAVE's firmware and this unit's calibration: never publish
+backups/
+*.bin
+*.fwsc
+
+__pycache__/
+.venv/
+build/
+web/firmware/
+node_modules/

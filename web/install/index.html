@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMC-PAD Pocket FM: install</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main>
+<header class="top">
+  <nav><a href="index.html" aria-current="page" data-t="back"></a> <a href="../manual/index.html" data-t="manual"></a> <a href="../presets.html">Presets</a></nav>
+  <div class="lang" role="group" aria-label="Language"><button class="plain" data-lang="en">EN</button><button class="plain" data-lang="ja">日本語</button></div>
+</header>
+<h1 data-t="title"></h1>
+<p data-t="tagline"></p>
+<p id="browser" class="card warn" hidden></p>
+
+<section class="card">
+  <div data-t="steps"></div>
+  <button id="b-install" class="big" disabled></button>
+  <p class="small" id="version"></p>
+  <progress id="bar" max="100" value="0" hidden></progress>
+  <p id="msg" class="msg" role="status"></p>
+</section>
+
+<section class="card">
+  <h2 data-t="moreTitle"></h2>
+  <div data-t="more"></div>
+</section>
+
+<section class="card">
+  <h2 data-t="stockTitle"></h2>
+  <p data-t="stock"></p>
+</section>
+
+<p class="small" data-t="footer"></p>
+</main>
+<script type="module" src="../js/install.js"></script>
+</body>
+</html>

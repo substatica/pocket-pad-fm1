@@ -1,0 +1,14 @@
+diff --git a/fw/smcpad/arduino/api.symbols b/fw/smcpad/arduino/api.symbols
+--- a/fw/smcpad/arduino/api.symbols
++++ b/fw/smcpad/arduino/api.symbols
+@@ -22,6 +22,10 @@ smcpad_store_write
+ smcpad_flash_erase
+ smcpad_flash_write
+ smcpad_flash_read
++smcpad_flash_erase_sector
++smcpad_flash_program
++smcpad_flash_copy_and_reset
++boot_info
+ smcpad_gpio_mode
+ smcpad_gpio_write
+ smcpad_gpio_read

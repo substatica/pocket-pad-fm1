@@ -1,0 +1,113 @@
+diff --git a/fw/smcpad/arduino/api.symbols b/fw/smcpad/arduino/api.symbols
+index 50e1053..b8a3f8d 100644
+--- a/fw/smcpad/arduino/api.symbols
++++ b/fw/smcpad/arduino/api.symbols
+@@ -13,6 +13,10 @@ smcpad_serial_flush
+ smcpad_usbmidi_write
+ smcpad_usbmidi_read
+ smcpad_usbmidi_flush
++smcpad_usbhost_enable
++smcpad_usbhost_state
++smcpad_usbhost_device
++smcpad_usbhost_log
+ smcpad_store_read
+ smcpad_store_write
+ smcpad_flash_erase
+diff --git a/fw/smcpad/arduino/smcpad_rt.c b/fw/smcpad/arduino/smcpad_rt.c
+index a8feab1..1f61af0 100644
+--- a/fw/smcpad/arduino/smcpad_rt.c
++++ b/fw/smcpad/arduino/smcpad_rt.c
+@@ -7,6 +7,7 @@
+ #include "smcpad_rt.h"
+ #include "smcpad_spin.h"
+ #include "tusb.h"
++#include "../usb/usb_host_br25.h"
+ 
+ extern void clr_wdt(void);
+ extern unsigned long jiffies_half_msec(void);
+@@ -83,7 +84,10 @@ void smcpad_yield(void)
+     static u8 boot_confirmed, in_hooks;
+ 
+ #if SMCPAD_TINYUSB
+-    tud_task();
++    if (!smcpad_usbhost_on) {
++        tud_task();
++    }
++    smcpad_usbhost_task();
+     if (smcpad_usb_touch_1200) {
+         smcpad_on_touch_1200();
+     }
+@@ -231,12 +235,18 @@ int smcpad_gpio_read(uint32_t gpio)
+ 
+ int smcpad_usbmidi_write(const uint8_t packet[4])
+ {
++    if (smcpad_usbhost_on) {
++        return smcpad_usbhost_write(packet);
++    }
+     tud_task();
+     return tud_mounted() && tud_midi_packet_write(packet);
+ }
+ 
+ int smcpad_usbmidi_read(uint8_t packet[4])
+ {
++    if (smcpad_usbhost_on) {
++        return smcpad_usbhost_read(packet);
++    }
+     tud_task();
+     return tud_midi_available() && tud_midi_packet_read(packet);
+ }
+diff --git a/fw/smcpad/board/br25/Makefile b/fw/smcpad/board/br25/Makefile
+index 359e6bc..cd66507 100644
+--- a/fw/smcpad/board/br25/Makefile
++++ b/fw/smcpad/board/br25/Makefile
+@@ -267,6 +267,7 @@ c_SRC_FILES := \
+ 	../../../../apps/smcpad/smcpad_fault.c \
+ 	../../../../apps/smcpad/usb/dcd_br25.c \
+ 	../../../../apps/smcpad/usb/smcpad_tusb.c \
++	../../../../apps/smcpad/usb/usb_host_br25.c \
+ 	../../../../apps/smcpad/usb/usb_descriptors.c \
+ 	../../../../third_party/tinyusb/src/tusb.c \
+ 	../../../../third_party/tinyusb/src/common/tusb_fifo.c \
+diff --git a/fw/smcpad/usb/dcd_br25.c b/fw/smcpad/usb/dcd_br25.c
+index 1075164..5035a3e 100644
+--- a/fw/smcpad/usb/dcd_br25.c
++++ b/fw/smcpad/usb/dcd_br25.c
+@@ -560,8 +560,15 @@ static bool ep_out_take(uint8_t rhport, uint8_t epn, bool is_isr)
+ 
+ /* ------------------------------------------------------------------ bus events */
+ 
++#ifndef SMCPAD_BOOT
++volatile uint32_t smcpad_usb_bus_resets;    /* a computer is there (usb_host_br25.c) */
++#endif
++
+ static void bus_reset(uint8_t rhport)
+ {
++#ifndef SMCPAD_BOOT
++    smcpad_usb_bus_resets++;
++#endif
+     ulog(0x10, 0, 0);
+     memset(&ep0, 0, sizeof(ep0));
+     memset(pipe_in, 0, sizeof(pipe_in));
+diff --git a/fw/smcpad/usb/smcpad_tusb.c b/fw/smcpad/usb/smcpad_tusb.c
+index 418bccf..3251ca8 100644
+--- a/fw/smcpad/usb/smcpad_tusb.c
++++ b/fw/smcpad/usb/smcpad_tusb.c
+@@ -2,6 +2,7 @@
+ #include "system/includes.h"
+ #include "asm/hwi.h"
+ #include "tusb.h"
++#include "usb_host_br25.h"
+ 
+ #if SMCPAD_TINYUSB
+ 
+@@ -15,6 +16,10 @@ uint32_t tusb_time_millis_api(void)
+ ___interrupt
+ static void usb_isr_tinyusb(void)
+ {
++    if (smcpad_usbhost_on) {                /* the controller is polled as a host: not TinyUSB's */
++        (void)*(volatile uint32_t *)0x1E1800;       /* (reading CON0 acknowledges it) */
++        return;
++    }
+     tud_int_handler(0);
+ }
+ 

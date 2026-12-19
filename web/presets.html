@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMC-PAD Pocket FM: presets</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<nav><a href="install/index.html">Install</a> <a href="index.html">Back up and flash</a> <a href="presets.html" aria-current="page">Presets</a> <a href="manual/index.html">Manual</a></nav>
+<h1>SMC-PAD Pocket FM: presets</h1>
+<p>Four presets are stored on the Pocket. To choose one without a computer, hold pad 13, 14, 15 or 16 (the top row) while switching the Pocket on, with the
+  cable unplugged. It stays chosen until you choose another. The menu, set up below once connected, switches presets while you play.</p>
+<p id="browser" class="card warn" hidden></p>
+
+<section class="card" id="connect">
+  <p>Plug the Pocket into this computer and switch it on. It needs the SMC-PAD Pocket FM firmware; the <a href="index.html">flash page</a> installs it.</p>
+  <button id="b-connect">Connect</button>
+  <p class="msg" role="status"></p>
+</section>
+
+<section class="card" id="editor" hidden>
+  <div class="tabs" id="tabs" role="group" aria-label="Preset on the Pocket"></div>
+  <div class="fields">
+    <label>MIDI channel <select id="channel"></select></label>
+    <label>Aftertouch <select id="aftertouch"></select></label>
+    <div class="field"><span id="vel">Velocity, softest to hardest hit</span>
+      <span class="range"><input type="number" id="velMin" min="1" max="127" aria-label="Velocity of the softest hit"> to
+        <input type="number" id="velMax" min="1" max="127" aria-label="Velocity of the hardest hit"></span></div>
+  </div>
+  <div class="pads" id="pads"></div>
+  <fieldset>
+    <legend>Fill the pads with a scale</legend>
+    <div class="fields">
+      <label>Pad 1 plays <select id="from"></select></label>
+      <label>Scale <select id="scale"></select></label>
+      <button class="plain" id="b-fill">Fill</button>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Switch presets while playing (all presets)</legend>
+    <div class="fields">
+      <label>Open the menu with <select id="menu"></select></label>
+      <label id="menuPadBox"><span id="menuPadName"></span> <select id="menuPad"></select></label>
+      <label id="menuPad2Box">and <select id="menuPad2"></select></label>
+    </div>
+    <p class="small" id="menuHelp"></p>
+  </fieldset>
+  <fieldset>
+    <legend>Colours (all presets)</legend>
+    <p class="small">Palettes after the six versions of the FM-1, and Classic:</p>
+    <div class="palettes" id="palettes" role="group" aria-label="Palette"></div>
+    <div class="fields" id="colors"></div>
+    <p class="small">The pads have the colour of the preset that is playing. In the menu, the selected preset has the same colour as the rest of the keys, and blinks.</p>
+  </fieldset>
+  <fieldset>
+    <legend>At power-on (all presets)</legend>
+    <div class="fields">
+      <label>Intro <select id="intro"></select></label>
+      <button class="plain" id="b-intro">Show it now</button>
+    </div>
+    <p class="small">What the pads show when the Pocket is switched on, in the palette's colours, before its own lights fade in. A hit ends it and plays its note.</p>
+  </fieldset>
+  <fieldset>
+    <legend>Screen saver (all presets)</legend>
+    <div class="fields">
+      <label>Animation <select id="saver"></select></label>
+      <label id="delayBox">Starts after <select id="delay"></select></label>
+      <button class="plain" id="b-preview">Show it now</button>
+    </div>
+    <p class="small">Starts when no pad has been hit for that long. A hit ends it and plays its note. It uses more battery than the normal lights.</p>
+  </fieldset>
+  <button id="b-save">Save to the Pocket</button>
+  <button class="plain" id="b-undo">Undo changes</button>
+  <button class="plain" id="b-default">Default settings</button>
+  <p class="msg" role="status"></p>
+</section>
+
+<p class="small">Hit a pad to see it light up here. Note names count C4 as 60; some software calls that note C3 or C5.</p>
+</main>
+<script type="module" src="js/presets_page.js"></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMC-PAD Pocket: back up and flash</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<nav><a href="install/index.html">Install</a> <a href="index.html" aria-current="page">Back up and flash</a> <a href="presets.html">Presets</a> <a href="manual/index.html">Manual</a></nav>
+<h1>SMC-PAD Pocket: back up and flash</h1>
+<p>Installs SMC-PAD Pocket FM, the firmware that lets the M-VAVE SMC-PAD Pocket, or the Donner Starrypad Mini (the same pad), play an FM-1 over a USB cable. Everything happens in this browser; nothing is uploaded.</p>
+<p id="browser" class="card warn" hidden></p>
+
+<section class="card" id="connect" data-state="on">
+  <h2>1. Connect</h2>
+  <p>Plug the Pocket into this computer and switch it on. Unplug any FM-1, and close music software that may be using the Pocket.</p>
+  <button id="b-connect">Connect</button>
+  <button id="b-boot" class="plain" hidden>It is in update mode</button>
+  <p class="msg" role="status"></p>
+</section>
+
+<section class="card" id="backup" data-state="off">
+  <h2>2. Back up</h2>
+  <p id="backup-text"></p>
+  <button id="b-backup">Back up to a file</button>
+  <button class="next" hidden></button>
+  <progress max="100" value="0" hidden></progress>
+  <p class="msg" role="status"></p>
+</section>
+
+<section class="card" id="flash" data-state="off">
+  <h2>3. Flash</h2>
+  <div id="factory-only">
+    <p>This replaces the factory firmware with an open bootloader, then SMC-PAD Pocket FM. <strong>There is no way back to the factory firmware from this page.</strong>
+      Putting the backup back needs the chip's download mode and extra hardware.</p>
+    <p>Do not switch off or unplug the Pocket unless this page says so. If power fails at the wrong moment, the Pocket may not start again without that hardware.</p>
+    <p><label><input type="checkbox" id="agree"> I have the backup and want to replace the factory firmware.</label></p>
+  </div>
+  <p class="small">Firmware: <span id="fw">loading…</span> <button class="plain" id="b-file">Use another file</button>
+    <input type="file" id="file" accept=".bin" hidden></p>
+  <button id="b-flash">Flash</button>
+  <button class="next" hidden></button>
+  <progress max="100" value="0" hidden></progress>
+  <p class="msg" role="status"></p>
+</section>
+
+<section class="card" id="done" hidden>
+  <h2>Pad colours in SMC-PAD Pocket FM</h2>
+  <table>
+    <tr><td>The preset's colour</td><td>Connected to a computer or an FM-1, and ready to play. The current preset's pad in the top row is brighter.</td></tr>
+    <tr><td>The same, dimmer</td><td>Nothing is attached.</td></tr>
+    <tr><td><span class="pad" style="background:#ffa51e"></span>Blinking amber</td><td>A USB device was found and is being set up.</td></tr>
+    <tr><td><span class="pad" style="background:#e8321f"></span>Blinking red</td><td>The device does not answer. The Pocket tries again every 3 seconds.</td></tr>
+    <tr><td><span class="pad" style="background:#9a45e6"></span>Blinking purple</td><td>The device has no MIDI input.</td></tr>
+  </table>
+</section>
+
+<p class="small">If the Pocket does not start its firmware, hold the two end pads of the bottom row while switching it on. It then waits in update mode, and you can
+  flash it again here.</p>
+<p class="small">Unofficial: not made or endorsed by M-VAVE. The bootloader is from
+  <a href="https://github.com/DRCRecoveryData/open-smc-pad-pocket">open-smc-pad-pocket</a>; parts of this page are from it and from
+  <a href="https://github.com/nzimas/12-step-program">12-Step Program</a> (MIT).</p>
+</main>
+<script src="vendor/smcpad.js"></script>
+<script type="module" src="js/page.js"></script>
+</body>
+</html>

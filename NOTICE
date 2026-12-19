@@ -1,0 +1,14 @@
+Unofficial. Not affiliated with or endorsed by M-VAVE or JieLi.
+
+fw/usb/usb_host_br25.c, usb_host_br25.h, usb_host_desc.h: MPL-2.0 (https://mozilla.org/MPL/2.0/).
+  Ported from felucca-bsp's chip/usb_host.c and chip/usb_host_desc.h, as carried in tape-loops-fm1 with flutter's
+  changes: Copyright (C) 2026 Adrien Tibi (Recursive Field Instruments) and Kerem Kilic (Ellic Studio), there from
+  https://github.com/keremimo/melodee under MPL-2.0 by agreement.
+
+Fetched at build time, not included here: open-smc-pad-pocket (MIT, https://github.com/DRCRecoveryData/open-smc-pad-pocket),
+  JieLi's AC63 SDK and toolchain, TinyUSB (MIT), ArduinoCore-API (LGPL-2.1).
+patches/base/0001: from 12-Step Program's platform patch (MIT, https://github.com/nzimas/12-step-program).
+backups/ holds M-VAVE's firmware: never publish it.
+web/vendor/pocketinstall.js: from 12-Step Program (MIT, at a3db98e), a port of open-smc-pad-pocket's host tools.
+web/vendor/smcpad.js: from open-smc-pad-pocket (MIT, at f84ab27). Licence: web/vendor/LICENSE-open-smc-pad-pocket.txt.
+web/firmware/ is filled at build time; its bootloader and installer are open-smc-pad-pocket's, linked with JieLi's SDK.

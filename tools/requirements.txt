@@ -1,0 +1,5 @@
+mido
+python-rtmidi
+pyserial
+pyusb
+libusb-package

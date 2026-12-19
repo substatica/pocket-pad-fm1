@@ -1,0 +1,84 @@
+# Build and test on every push; on a tag v<version> (FIRMWARE_VERSION in sketches/PocketHost/PocketHost.ino), also a
+# release with the firmware and its checksums, attested, and the web pages (install, flash, presets, manual) on
+# GitHub Pages. Settings > Pages > Source: GitHub Actions.
+name: build, test, release
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get update && sudo apt-get install -y build-essential rsync clang
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/pocket-pad-host/platform
+          key: platform-${{ hashFiles('tools/fetch_platform.sh', 'patches/base/*') }}
+      - name: build and test
+        env:
+          CHROME: /usr/bin/google-chrome
+        run: tools/ci.sh
+      - name: the tag is the firmware's version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          v="$(python3 -c 'import sys; sys.path.insert(0, "tools"); import flash_page; print(flash_page.firmware_version())')"
+          [ "${GITHUB_REF_NAME}" = "v$v" ] || { echo "tag ${GITHUB_REF_NAME}, firmware $v" >&2; exit 1; }
+      - name: release files
+        run: |
+          mkdir -p dist
+          cp build/PocketHost.bin dist/SMC-PAD-Pocket-FM.bin
+          cp build/base/boot.bin build/base/install.bin web/firmware/firmware.json dist/
+          (cd dist && sha256sum * > SHA256SUMS)
+          cat dist/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: dist/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: firmware
+          path: dist
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/*
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "SMC-PAD Pocket FM ${GITHUB_REF_NAME#v}" --generate-notes
+
+  pages:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}install/
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
