@@ -36,6 +36,17 @@ test("info: the version, the room, and how the last update went", async () => {
   assert.equal(await U.info(l, 200), null, "a firmware without the updater does not answer");
 });
 
+test("the port is found under the names macOS and Linux give it, and not taken for the factory firmware", async () => {
+  const C = await import("../web/js/core.js");
+  for (const openName of ["SMC-PAD Pocket MIDI", "M-Vave SMC-PAD Pocket open fw", "M-Vave SMC-PAD Pocket open fw MIDI 1"]) {
+    const pad = Object.assign(new FakePocket({ openName }), { mode: "open" }), access = pad.midiAccess();
+    assert.ok(C.openPort(access), openName);
+    assert.ok(PresetLink.ports(access), openName);
+    assert.deepEqual((await U.info(linkTo(pad))).version, "1.0.0", openName);
+    assert.equal(await C.findFactory(access), null, openName);
+  }
+});
+
 test("install: in order, with progress; the Pocket restarts into it and says so", async () => {
   const pad = running(), l = linkTo(pad), fw = fakeApp(), seen = [];
   await U.install(l, fw, (f) => seen.push(f));

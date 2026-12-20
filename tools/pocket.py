@@ -19,6 +19,7 @@ Pocket Pad FM-1 1.2.0 or later: tools/midi_update.py restore, or the install pag
 import argparse
 import glob
 import pathlib
+import re
 import struct
 import sys
 import time
@@ -259,7 +260,7 @@ def console_port():
     import mido
     from serial.tools import list_ports
     ports = [p.device for p in list_ports.comports() if (p.vid, p.pid) == APP_ID]
-    if not ports or not any("SMC-PAD Pocket MIDI" in n for n in mido.get_input_names()):
+    if not ports or not any(re.search(r"smc-pad pocket (midi|open fw)", n, re.I) for n in mido.get_input_names()):
         return None
     if len(ports) > 1:
         die(f"{ports} all have the Pocket's USB ID (an FM-1?): unplug the others")

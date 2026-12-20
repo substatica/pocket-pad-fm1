@@ -65,7 +65,8 @@ export const MODELS = {
 };
 
 export class FakePocket {
-  constructor({ view = fakeFactory(), vm = VM, model = MODELS.mvave } = {}) {
+  constructor({ view = fakeFactory(), vm = VM, model = MODELS.mvave, openName = "SMC-PAD Pocket MIDI" } = {}) {
+    this.openName = openName;                              // macOS/Linux name the port after the product
     this.vm = vm;
     this.model = model;
     this.raw = xorView(view, vm);
@@ -111,7 +112,7 @@ export class FakePocket {
   midiAccess() {
     const pad = this;
     const ports = (dir) => {
-      const name = { factory: pad.model.port, open: "SMC-PAD Pocket MIDI" }[pad.mode];
+      const name = { factory: pad.model.port, open: pad.openName }[pad.mode];
       if (!name) return new Map();
       const port = { name, addEventListener: (_, f) => pad.listeners.add(f), removeEventListener: (_, f) => pad.listeners.delete(f),
         send: (d) => pad.sysex(d) };

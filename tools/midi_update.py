@@ -63,7 +63,7 @@ class Pad:
     def __init__(self):
         import mido
         self.mido = mido
-        ins = [n for n in mido.get_input_names() if re.search(r"smc-pad pocket midi", n, re.I)]
+        ins = [n for n in mido.get_input_names() if re.search(r"smc-pad pocket (midi|open fw)", n, re.I)]
         ins.sort(key=lambda n: bool(re.match(r"MIDI(IN|OUT)\d", n)))
         if not ins:
             sys.exit(f"no Pocket Pad FM-1 among {mido.get_input_names()} (is a browser tab holding it?)")

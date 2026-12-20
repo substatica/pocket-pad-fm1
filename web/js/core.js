@@ -28,7 +28,9 @@ export async function sha256(bytes) {
 
 /** A port's name without Windows' "MIDIIN2 (…)" / "MIDIOUT2 (…)" difference, to pair an input with its output. */
 export const portKey = (name) => (name || "").replace(/MIDI(IN|OUT)/, "");
-export const OPEN_NAME = /smc-pad pocket midi|12-step program|pocket drums/i;
+/** Pocket Pad FM-1's MIDI port. Windows names it after the MIDI interface ("SMC-PAD Pocket MIDI"); macOS, Linux and
+ * ChromeOS usually after the product ("M-Vave SMC-PAD Pocket open fw", "… MIDI 1" on Linux): both must match. */
+export const OPEN_NAME = /smc-pad pocket (midi|open fw)|12-step program|pocket drums/i;
 /** The factory firmwares this page installs over: the same Sinco board, sold as the M-VAVE SMC-PAD Pocket and the Donner
  * Starrypad Mini (the same bootloader, chip key, board config and calibration place; checked on both). Their MIDI ports,
  * and what they answer to the version query. */
