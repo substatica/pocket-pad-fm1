@@ -31,15 +31,22 @@ Open the **[install page](https://substatica.github.io/pocket-pad-fm1/install/)*
 Pocket Pad FM-1 is updated there with one button, over MIDI. A pad with its factory firmware is sent to the [flash page](https://substatica.github.io/pocket-pad-fm1/),
 which first saves a backup of the pad to your computer, then installs the open bootloader and the firmware.
 
-**The first install is one-way.** The bootloader cannot put the factory firmware back; that takes the chip's ROM download
-mode and extra hardware (see [docs/PLAN.md](docs/PLAN.md)). Keep the backup the flash page gives you: it holds your pad's
-own calibration.
+**Keep the backup the flash page gives you.** It holds your pad's factory firmware, which cannot be downloaded anywhere, and
+it is your way back: from 1.2.0, the install page's last card puts the factory firmware back from it, over the same USB cable
+([how](#back-to-the-factory-firmware)). Without a backup there is no way back. A backup of another pad of the same model
+works as well (your pad's calibration and Bluetooth data are never written); the other model's is refused, because the
+M-VAVE and Donner builds keep that data in different places. The flash page asks you to confirm you have saved yours.
+
+**No warranty.** Pocket Pad FM-1 is provided as is (MIT licence). Its authors take no responsibility for errors, damaged or
+unusable pads, lost backups or any other mishap; installing, backing up and restoring are at your own risk.
 
 ## Status
 
 Works on hardware. Both pads above were installed (with `tools/pocket.py`) and play an FM-1 over USB; updates over MIDI
 work on a real pad. The flash page's install from the factory firmware passes its tests against a simulated pad but has
-not yet been run on a factory pad. [docs/PLAN.md](docs/PLAN.md) has the research and the open risks.
+not yet been run on a factory pad. Putting the factory firmware back (1.2.0) has worked on a real pad (the Donner, with
+`tools/midi_update.py restore`: the firmware read back identical to its backup) and passes its tests on a simulated flash,
+with a power cut at every step and with both real backups. [docs/PLAN.md](docs/PLAN.md) has the research and the open risks.
 
 ## Licence and credits
 
@@ -112,13 +119,14 @@ tools/test.sh               # the host driver against a simulated controller and
 `web/install/` is the page for everyone else, like the FM-1 firmwares' install pages: one button, English and Japanese, with a
 manual (`web/manual/`). A pad running Pocket Pad FM-1 1.0 or later is updated in place over Web MIDI. A factory pad, an
 older Pocket Pad FM-1, or a pad waiting in update mode is sent to the flash page below, because those take a backup, a
-power cycle or WebUSB. Neither page can put the factory firmware back.
+power cycle or WebUSB. Its last card puts the factory firmware back from the pad's backup
+([Back to the factory firmware](#back-to-the-factory-firmware)).
 
 ## Releases
 
 `.github/workflows/release.yml` runs `tools/ci.sh` on every push: it fetches the platform, builds everything, runs every
 test and fills `web/firmware/`. A tag `v<version>` must match `FIRMWARE_VERSION` in the sketch. It also makes a release
-with the firmware, the bootloader, the installer and `SHA256SUMS`, attested with build provenance, and puts `web/` on
+with the firmware, the bootloader, the installer, the restore installer and `SHA256SUMS`, attested with build provenance, and puts `web/` on
 GitHub Pages, where the install page is `https://<user>.github.io/<repo>/install/`. In the repository settings, set
 Pages > Source to GitHub Actions. `backups/` is in `.gitignore`: keep it out of every commit.
 
@@ -129,7 +137,7 @@ python tools/flash_page.py      # serves web/ on http://localhost:8137/ ; open i
 ```
 
 Backs the Pocket up to a ZIP and flashes it, from the factory firmware or from the open bootloader. With the factory firmware it
-does not flash before a backup of that session was saved and read back. It cannot put the factory firmware back.
+does not flash before a backup of that session was saved and read back. The install page puts the factory firmware back.
 `--prepare` only fills `web/firmware/`; `web/` then works from any https host. Every path in it is relative, so a GitHub Pages project site
 (`https://<user>.github.io/<repo>/`) works. It needs Chrome or Edge on a desktop (WebUSB, Web Serial, Web MIDI with SysEx);
 never publish `backups/`.
@@ -189,6 +197,50 @@ The console's `u` prints the driver's last USB events (tags in `fw/smcpad/usb/dc
 bash tests/update_test.sh             # update.h on a simulated flash, against jlimage's cipher
 node --test tests/update_midi_test.mjs  # the page's messages against the real sketch in the simulator
 node --test tests/update_web_test.mjs   # update.js against the simulated Pocket of the web tests
+```
+
+## Back to the factory firmware
+
+From 1.2.0, Pocket Pad FM-1 puts the factory firmware back, from a backup the flash page saved before the first install:
+the pad's own, or another pad's of the same model.
+No extra hardware, nothing held at power-on: the install page's last card, or
+
+```
+.venv\Scripts\python tools\midi_update.py restore <the backup .zip, or backups\<name>_view.bin>
+```
+
+The install changed only flash 0x1000..0x75000: sector 0 (the chip's second-stage loader, which starts whatever is at
+0x1000) and the pad's own data above 0x75000 were never written, and a factory pad has nothing between its firmware's end
+(0x26000) and 0x75000. So the way back is to write 0x1000..0x26000 from the backup and empty the rest. The steps, and
+where a power cut matters, are in `sketches/PocketHost/restore_format.h`:
+
+1. The page checks the backup (its checksums, the factory firmware's own, the layout). The pad must have room: its
+   firmware ends below 0x41000. The backup need not be this pad's: what is this pad's alone (Bluetooth, calibration) is
+   above 0x75000 and never written, and the factory firmware is the same on every pad of a model.
+2. The page sends the factory firmware and the restore installer (`fw/restore/`, 2.5 KB, built with the base's flash
+   code); the pad stores them in free flash, enciphered for 0x1000, reading every piece back (`F0 7D 50 50 14..17`). On
+   the first piece the pad compares the backup's directory with its own (the bootloader's, which the install copied from
+   the factory's): every data area (BTIF, EXIF, USRFLASH, USRTRIM) must be where this pad has it, and the factory VM must
+   stay clear of them. The other model's backup is refused there (16).
+3. On go, the pad checks both again, copies the bootloader's slot aside, writes a header, then writes the installer over
+   the bootloader's first sector and reads it back. If that does not read back, it puts the bootloader's sector back and
+   carries on as before. Then it restarts.
+4. The chip's loader runs the installer. It checks everything again (anything wrong: the bootloader goes back from the
+   copy), writes the factory firmware behind itself, empties the free flash, replaces its own sector last, empties the
+   staging and restarts into the factory firmware. A power cut here makes it start over.
+5. The page reads sector 0 and the firmware (0..0x25000) back through the factory firmware's own read command and
+   compares them with the backup. Not the factory firmware's VM, from 0x25000: it updates its settings there as it
+   starts (the installer puts back the backup's).
+
+A power cut ruins the pad (it then needs the chip's ROM download mode, docs/PLAN.md) only while the sector at 0x1000 is
+being written: once in step 3 and once in step 4, tens of milliseconds each, as in the first install. The Pocket's
+battery keeps it going if the cable comes out.
+
+```
+bash tests/restore_test.sh [raw.bin]      # restore.h and the installer on a simulated flash, a power cut at every step;
+                                          # with a backup's raw.bin, it must come back as it, byte for byte
+node --test tests/restore_midi_test.mjs   # the page's messages, the real sketch in the simulator, then the installer
+node --test tests/restore_web_test.mjs    # restore.js against the simulated Pocket of the web tests
 ```
 
 ## Reading the host log

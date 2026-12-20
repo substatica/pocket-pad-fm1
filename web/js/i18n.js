@@ -17,7 +17,8 @@ const TEXTS = {
     looking: "Looking for the pad…",
     noMidi: "The browser refused access to MIDI devices. Allow MIDI (with SysEx) in this site's settings, then reload the page.",
     factory: "This pad still has its factory firmware. The first install takes a few more steps: a backup of the pad, then the open bootloader. " +
-      "<a href=\"../index.html\">Open the first-install page</a>. After that, updates happen here.",
+      "<a href=\"../index.html\">Open the first-install page</a>. <b>Save that backup and keep it: the factory firmware can be put back later only from a backup.</b> " +
+      "After that, updates happen here.",
     none: "No pad found. Check that it is switched on, plugged into this computer (not the FM-1), and that the cable carries data. " +
       "If its pads stay dark, it is waiting in update mode: use the <a href=\"../index.html\">flash page</a>.",
     old: "This pad runs a Pocket Pad FM-1 from before updates over MIDI. Update it once on the <a href=\"../index.html\">flash page</a>; after that, this page does it.",
@@ -42,14 +43,59 @@ const TEXTS = {
       "<li><a href=\"../presets.html\">Presets</a>: MIDI channel, notes, velocity, aftertouch, colours and screen savers, edited in this browser.</li>" +
       "<li><a href=\"../index.html\">Back up and flash</a>: the first install, a backup, or a pad waiting in update mode.</li></ul>",
     stockTitle: "Back to the factory firmware",
-    stock: "Not from a browser. The first install replaces the factory bootloader, and only the chip's download mode, with extra hardware, " +
-      "can write the factory firmware back. That needs the backup the first-install page makes of your own pad: keep it.",
+    stock: "<p>Pocket Pad FM-1 1.2.0 and later put the factory firmware back from a backup the <a href=\"../index.html\">flash page</a> " +
+      "saved before the first install (a .zip). Update the pad above first if it runs an older version.</p>" +
+      "<p><b>A backup is needed:</b> the factory firmware cannot be downloaded anywhere. This pad's own backup is best, but another pad's " +
+      "works as well if it is of the same model, because the pad's own calibration and Bluetooth data are never written. The M-VAVE and " +
+      "the Donner firmware keep that data in different places, so the Pocket refuses the other model's backup.</p>" +
+      "<p>It takes about a minute. Near the end the Pocket restarts by itself and its installer works for about 15 seconds with the " +
+      "pads dark: leave it switched on. Twice in that time, for a fraction of a second, losing power would leave a pad that only " +
+      "extra hardware can repair. The Pocket's battery keeps it going if the cable comes out.</p>",
+    rsChoose: "Choose the backup…",
+    rsNoFile: "No backup chosen yet.",
+    rsAgree: "I will leave the Pocket switched on until it is done.",
+    rsRisk: "I do this at my own risk: Pocket Pad FM-1 and its authors take no responsibility for errors, damaged pads, lost backups or any other mishap.",
+    rsButton: "Put the factory firmware back",
+    rsChecking: "Checking the backup…",
+    rsPicked: "{name}: a backup of {v}, and it checks out.",
+    rsLooking: "Looking for the Pocket…",
+    rsNone: "No Pocket running Pocket Pad FM-1 found. Plug it in and switch it on.",
+    rsAlready: "This Pocket already runs its factory firmware.",
+    rsSending: "Sending the factory firmware… {pct}%",
+    rsInstalling: "The Pocket restarted, and its installer is putting the factory firmware back. Leave it switched on and plugged in…",
+    rsVerifying: "The factory firmware is back. Reading it back to compare it with the backup… {pct}%",
+    rsDone: "Done: the Pocket runs its factory firmware, and the firmware in its flash is the backup's, byte for byte. " +
+      "To install Pocket Pad FM-1 again, use the <a href=\"../index.html\">flash page</a>.",
+    rsDiffer: "The factory firmware runs, but {n} sectors of its flash differ from the backup. Keep the backup, and please report it: " +
+      "<a href=\"https://github.com/substatica/pocket-pad-fm1/issues\">issues</a>.",
+    rsNotBack: "The factory firmware has not answered for a minute. Leave the Pocket plugged in and switched on for another minute, then " +
+      "switch it off and on: it should start the factory firmware. If its pads stay dark, please report it: <a href=\"https://github.com/substatica/pocket-pad-fm1/issues\">issues</a>.",
+    rsFailed: "Not done: {why}",
+    rsNoInstaller: "The restore installer did not load. Reload the page.",
+    rs0: "The pad refused it.", rs2: "A part has the wrong size.", rs3: "The pad could not erase its flash.", rs4: "The pad could not write to its flash.",
+    rs5: "A piece did not read back as it was sent.", rs6: "A piece went missing.", rs7: "A part did not arrive whole.",
+    rs8: "The backup's firmware does not pass its own checks.", rs9: "The pad had nothing going.",
+    rs10: "The firmware on this pad is too big to leave room for this.", rs11: "The backup's firmware is not laid out as the factory firmware is.",
+    rs12: "The installer is not the one this firmware knows: reload the page.",
+    rs13: "The pad could not keep a copy of its bootloader. Nothing was changed.",
+    rs14: "The handover did not read back, and was undone: the pad is as it was.",
+    rs15: "The handover did not read back, nor did undoing it. Leave the Pocket switched on and plugged in, and press the button again.",
+    rsOld: "This Pocket's firmware cannot do this yet: install Pocket Pad FM-1 {v} with the button above first.",
+    rs16: "This backup is of the other model: its factory firmware keeps the pad's data (Bluetooth, calibration) elsewhere than this Pocket has it. Choose a backup of this model.",
+    rsZip: "This is not a ZIP file.", rsZipBad: "The ZIP file is damaged.", rsZipPacked: "The ZIP file is packed in a way this page cannot read.",
+    rsNotBackup: "This is not a backup of a pad's factory firmware. Choose the .zip the flash page saved before the first install.",
+    rsAfterInstall: "This backup was made after the first install: it has no factory firmware in it.",
+    rsInfo: "Its info.json cannot be read.", rsDamaged: "The backup does not match the checksums it was saved with: the file is damaged.",
+    rsChecks: "The backup's factory firmware does not pass its own checks.",
+    rsLayout: "The backup's flash is not laid out as the pads this page knows.", rsMixed: "The backup's raw.bin and view.bin are not the same flash.",
+    rsPkg: "The restore installer is too big for its place.",
     buyTitle: "Get a pad",
     buy: "<ul><li>M-VAVE SMC-PAD Pocket: <a href=\"https://referrals.substatica.com/?sku=pocket-pad\" target=\"_blank\" rel=\"sponsored noopener\">Amazon</a>, <a href=\"https://referrals.substatica.com/?sku=ali-express-pocket-pad\" target=\"_blank\" rel=\"sponsored noopener\">AliExpress</a></li>" +
       "<li>Donner Starrypad Mini: <a href=\"https://referrals.substatica.com/?sku=starrypad-mini\" target=\"_blank\" rel=\"sponsored noopener\">Amazon</a></li></ul>" +
       "<p class=\"small\">Referral links: a purchase through them supports this project, at no extra cost to you.</p>",
     footer: "Unofficial: not made or endorsed by M-VAVE or Donner. The bootloader is from " +
       "<a href=\"https://github.com/DRCRecoveryData/open-smc-pad-pocket\">open-smc-pad-pocket</a> (MIT). Source: <a href=\"https://github.com/substatica/pocket-pad-fm1\">github.com/substatica/pocket-pad-fm1</a> (MIT).",
+    disclaimer: "No warranty: Pocket Pad FM-1 is provided as is. Its authors take no responsibility for errors, damaged or unusable pads, lost backups or any other mishap; installing, backing up and restoring are at your own risk.",
     // ------------------------------------------------------------------ manual
     manual: "Manual",
     mIntro: "Pocket Pad FM-1 makes the pad a USB host: plug it into an FM-1 with a USB cable and the pads play it. Plugged into a computer, it is an ordinary USB MIDI pad.",
@@ -82,6 +128,8 @@ const TEXTS = {
       "<a href=\"https://substatica.github.io/felucca-pad/\">felucca-pad</a>, a version of the Felucca firmware for the FM-1, does all of it: the pads play the selected track and pick the drum lane on the step grid.",
     mRescueTitle: "If the pad does not start",
     mRescue: "Hold the two end pads of the bottom row while switching on. The pad waits in update mode, with dark pads: the <a href=\"../index.html\">flash page</a> puts the firmware back.",
+    mFactoryTitle: "Back to the factory firmware",
+    mFactory: "From 1.2.0, the <a href=\"../install/index.html\">install page</a>'s last card puts the factory firmware back, from a backup the flash page saved before the first install: this pad's, or another pad's of the same model. Without a backup, the pad cannot go back to its factory firmware. It takes about a minute; leave the pad switched on until the page says it is done.",
     navInstall: "Install",
     navFlash: "Back up and flash",
     navPresets: "Presets",
@@ -100,7 +148,8 @@ const TEXTS = {
     looking: "パッドを探しています…",
     noMidi: "ブラウザが MIDI デバイスへのアクセスを拒否しました。このサイトの設定で MIDI（SysEx を含む）を許可し、ページを再読み込みしてください。",
     factory: "このパッドは工場出荷時のファームウェアのままです。初回のインストールには、パッドのバックアップとオープンブートローダーの書き込みが必要です。" +
-      "<a href=\"../index.html\">初回インストールのページ</a>を開いてください。その後のアップデートはこのページでできます。",
+      "<a href=\"../index.html\">初回インストールのページ</a>を開いてください。<b>そのバックアップは必ず保存して保管してください。工場出荷時のファームウェアにはバックアップからしか戻せません。</b>" +
+      "その後のアップデートはこのページでできます。",
     none: "パッドが見つかりません。電源が入っているか、FM-1 ではなくこのコンピュータにつながっているか、ケーブルがデータ通信に対応しているか確認してください。" +
       "パッドが消灯したままなら、アップデートモードで待機しています。<a href=\"../index.html\">書き込みページ</a>を使ってください。",
     old: "このパッドの Pocket Pad FM-1 は MIDI でのアップデートに対応する前の版です。一度だけ<a href=\"../index.html\">書き込みページ</a>で更新してください。以後はこのページで更新できます。",
@@ -125,14 +174,58 @@ const TEXTS = {
       "<li><a href=\"../presets.html\">プリセット</a>：MIDI チャンネル、ノート、ベロシティ、アフタータッチ、色、スクリーンセーバーをブラウザで編集（英語）。</li>" +
       "<li><a href=\"../index.html\">バックアップと書き込み</a>：初回インストール、バックアップ、アップデートモードのパッド（英語）。</li></ul>",
     stockTitle: "工場出荷時のファームウェアに戻す",
-    stock: "ブラウザからはできません。初回インストールで工場出荷時のブートローダーを置き換えるため、書き戻すにはチップのダウンロードモードと追加のハードウェアが必要です。" +
-      "その際には、初回インストールのページで作るご自分のパッドのバックアップが必要です。大切に保管してください。",
+    stock: "<p>Pocket Pad FM-1 1.2.0 以降は、初回インストールの前に<a href=\"../index.html\">書き込みページ</a>で保存したバックアップ（.zip）から、" +
+      "工場出荷時のファームウェアを書き戻せます。古いバージョンの場合は、先に上のボタンでアップデートしてください。</p>" +
+      "<p><b>バックアップが必要です。</b>工場出荷時のファームウェアはどこからもダウンロードできません。このパッド自身のバックアップが最適ですが、" +
+      "同じ機種なら他のパッドのバックアップでも戻せます。パッド固有の調整データと Bluetooth のデータは書き換えないためです。" +
+      "M-VAVE と Donner のファームウェアはそのデータを別の場所に置くので、別の機種のバックアップはパッドが受け付けません。</p>" +
+      "<p>所要時間は約 1 分です。最後にパッドが自動で再起動し、パッドが消灯したままインストーラーが約 15 秒間作業します。電源は入れたままにしてください。" +
+      "その間に 2 回、ほんの一瞬だけ、電源が切れると追加のハードウェアでしか直せなくなるタイミングがあります。ケーブルが抜けてもパッドのバッテリーで動き続けます。</p>",
+    rsChoose: "バックアップを選択…",
+    rsNoFile: "バックアップはまだ選ばれていません。",
+    rsAgree: "完了するまでパッドの電源を入れたままにします。",
+    rsRisk: "自己責任で行います。Pocket Pad FM-1 とその作者は、エラー、パッドの故障、バックアップの紛失、その他いかなる不具合についても責任を負いません。",
+    rsButton: "工場出荷時のファームウェアに戻す",
+    rsChecking: "バックアップを確認中…",
+    rsPicked: "{name}：{v} のバックアップです。確認できました。",
+    rsLooking: "パッドを探しています…",
+    rsNone: "Pocket Pad FM-1 で動いているパッドが見つかりません。接続して電源を入れてください。",
+    rsAlready: "このパッドはすでに工場出荷時のファームウェアで動いています。",
+    rsSending: "工場出荷時のファームウェアを送信中… {pct}%",
+    rsInstalling: "パッドが再起動し、インストーラーが工場出荷時のファームウェアを書き戻しています。電源を入れ、接続したままにしてください…",
+    rsVerifying: "工場出荷時のファームウェアに戻りました。バックアップと比べるため読み出しています… {pct}%",
+    rsDone: "完了：パッドは工場出荷時のファームウェアで動いており、フラッシュ上のファームウェアはバックアップと 1 バイト残らず同じです。" +
+      "Pocket Pad FM-1 を再びインストールするには<a href=\"../index.html\">書き込みページ</a>を使ってください。",
+    rsDiffer: "工場出荷時のファームウェアは動いていますが、フラッシュの {n} セクターがバックアップと異なります。バックアップを保管し、" +
+      "<a href=\"https://github.com/substatica/pocket-pad-fm1/issues\">Issues</a> で報告してください。",
+    rsNotBack: "工場出荷時のファームウェアが 1 分たっても応答しません。さらに 1 分ほど接続して電源を入れたままにしてから、電源を入れ直してください。" +
+      "工場出荷時のファームウェアが起動するはずです。パッドが消灯したままなら <a href=\"https://github.com/substatica/pocket-pad-fm1/issues\">Issues</a> で報告してください。",
+    rsFailed: "完了しませんでした：{why}",
+    rsNoInstaller: "書き戻し用のインストーラーを読み込めませんでした。ページを再読み込みしてください。",
+    rs0: "パッドが受け付けませんでした。", rs2: "データの大きさが正しくありません。", rs3: "パッドがフラッシュを消去できませんでした。",
+    rs4: "パッドがフラッシュに書き込めませんでした。", rs5: "書き込んだデータが送ったとおりに読み出せませんでした。", rs6: "データの一部が欠けました。",
+    rs7: "データが完全に届きませんでした。", rs8: "バックアップのファームウェアがそれ自体のチェックに通りません。", rs9: "パッドは何も受け付けていませんでした。",
+    rs10: "このパッドのファームウェアが大きすぎて、書き戻しに必要な空きがありません。", rs11: "バックアップのファームウェアが工場出荷時の配置になっていません。",
+    rs12: "インストーラーがこのファームウェアの知っているものではありません。ページを再読み込みしてください。",
+    rs13: "パッドがブートローダーの控えを保存できませんでした。何も変更されていません。",
+    rs14: "引き渡しが正しく読み出せなかったため、元に戻しました。パッドは以前のままです。",
+    rs15: "引き渡しも、その取り消しも正しく読み出せませんでした。パッドの電源を入れ、接続したまま、もう一度ボタンを押してください。",
+    rsOld: "このパッドのファームウェアはまだ対応していません。先に上のボタンで Pocket Pad FM-1 {v} をインストールしてください。",
+    rs16: "これは別の機種のバックアップです。その工場出荷時のファームウェアは、パッドのデータ（Bluetooth、調整データ）をこのパッドとは別の場所に置きます。同じ機種のバックアップを選んでください。",
+    rsZip: "ZIP ファイルではありません。", rsZipBad: "ZIP ファイルが壊れています。", rsZipPacked: "このページでは読めない形式で圧縮された ZIP ファイルです。",
+    rsNotBackup: "工場出荷時のファームウェアのバックアップではありません。初回インストールの前に書き込みページで保存した .zip を選んでください。",
+    rsAfterInstall: "このバックアップは初回インストールの後に作られたもので、工場出荷時のファームウェアが入っていません。",
+    rsInfo: "info.json を読めません。", rsDamaged: "バックアップが保存時のチェックサムと一致しません。ファイルが壊れています。",
+    rsChecks: "バックアップの工場出荷時のファームウェアがそれ自体のチェックに通りません。",
+    rsLayout: "バックアップのフラッシュが、このページの知っているパッドの配置になっていません。", rsMixed: "バックアップの raw.bin と view.bin が同じフラッシュのものではありません。",
+    rsPkg: "書き戻し用のインストーラーが大きすぎます。",
     buyTitle: "パッドを入手",
     buy: "<ul><li>M-VAVE SMC-PAD Pocket: <a href=\"https://referrals.substatica.com/?sku=pocket-pad\" target=\"_blank\" rel=\"sponsored noopener\">Amazon</a>, <a href=\"https://referrals.substatica.com/?sku=ali-express-pocket-pad\" target=\"_blank\" rel=\"sponsored noopener\">AliExpress</a></li>" +
       "<li>Donner Starrypad Mini: <a href=\"https://referrals.substatica.com/?sku=starrypad-mini\" target=\"_blank\" rel=\"sponsored noopener\">Amazon</a></li></ul>" +
       "<p class=\"small\">紹介リンクです。ここから購入すると、価格はそのままでこのプロジェクトの支援になります。</p>",
     footer: "非公式：M-VAVE や Donner によるもの・承認を受けたものではありません。ブートローダーは " +
       "<a href=\"https://github.com/DRCRecoveryData/open-smc-pad-pocket\">open-smc-pad-pocket</a>（MIT）のものです。ソースコード：<a href=\"https://github.com/substatica/pocket-pad-fm1\">github.com/substatica/pocket-pad-fm1</a>（MIT）",
+    disclaimer: "無保証：Pocket Pad FM-1 は現状のまま提供されます。作者は、エラー、パッドの故障や使用不能、バックアップの紛失、その他いかなる不具合についても責任を負いません。インストール、バックアップ、工場出荷時への復元はすべて自己責任で行ってください。",
     manual: "マニュアル",
     mIntro: "Pocket Pad FM-1 はパッドを USB ホストにします。USB ケーブルで FM-1 につなぐと、パッドで演奏できます。コンピュータにつなげば、ふつうの USB MIDI パッドです。",
     mPlayTitle: "演奏",
@@ -164,6 +257,8 @@ const TEXTS = {
       "FM-1 用ファームウェア Felucca の派生版 <a href=\"https://substatica.github.io/felucca-pad/\">felucca-pad</a> はそのすべてに対応しています。パッドで選択中のトラックを演奏し、ステップ画面ではドラムのレーンを選べます。",
     mRescueTitle: "パッドが起動しないとき",
     mRescue: "下段の両端のパッドを押しながら電源を入れると、パッドは消灯したままアップデートモードで待機します。<a href=\"../index.html\">書き込みページ</a>でファームウェアを書き戻せます。",
+    mFactoryTitle: "工場出荷時のファームウェアに戻す",
+    mFactory: "1.2.0 以降は、<a href=\"../install/index.html\">インストールページ</a>の最後の項目で、初回インストールの前に書き込みページで保存したバックアップ（このパッドのもの、または同じ機種の他のパッドのもの）から工場出荷時のファームウェアに戻せます。バックアップがなければ戻せません。所要時間は約 1 分です。ページに完了と表示されるまでパッドの電源を入れたままにしてください。",
     navInstall: "インストール",
     navFlash: "バックアップと書き込み",
     navPresets: "プリセット",

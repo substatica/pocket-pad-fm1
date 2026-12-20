@@ -119,6 +119,11 @@ async function open(mode, { width = 900, height = 1150, dark = false, page: file
       }
     },
     msg: (card) => js(`document.querySelector("#${card} .msg").textContent`),
+    async upload(sel, file) {                           // what the file picker would hand the page
+      const { result: { root } } = await send("DOM.getDocument");
+      const { result: { nodeId } } = await send("DOM.querySelector", { nodeId: root.nodeId, selector: sel });
+      await send("DOM.setFileInputFiles", { nodeId, files: [file] });
+    },
     async click(sel) {
       await page.until(`(e => e.getBoundingClientRect().width && !e.disabled)(document.querySelector(${JSON.stringify(sel)}))`, 3000).catch(() => {});
       const p = await js(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); e.scrollIntoView({ block: "center" }); const r = e.getBoundingClientRect();
@@ -155,6 +160,8 @@ async function factory(mode, found, pics) {
     assert.equal(await p.js("__pad.log.every(([c]) => c === 0x11 || c === 0x23)"), true, "the backup only reads");
     assert.equal(await p.js("document.querySelector('#b-flash').disabled"), true);
     await p.click("#agree");
+    assert.equal(await p.js("document.querySelector('#b-flash').disabled"), true, "both boxes");
+    await p.click("#risk");
     if (pics) await p.shot("2-backed-up");
     await p.click("#b-flash");
     await p.until(`!document.querySelector("${next("flash")}").hidden`);
@@ -364,6 +371,45 @@ const tests = {
       assert.deepEqual(p.errors, []);
       await p.close();
     }
+  },
+  async "install page: the factory firmware put back from the pad's backup, read back byte for byte; the other model's refused"() {
+    const S = await import("./web_sim.js"), C = await import("../web/js/core.js");
+    const view = S.fakeFactory(), raw = C.viewToRaw(view, 0x26000);
+    const zip = path.join(dir, "SMC_PAD_Pocket_004_20261219_1200.zip");
+    fs.writeFileSync(zip, await C.packBackup({ version: "SMC-PAD Pocket_004", raw, view }));
+    const other = S.fakeFactory({ other: true });                      // the other model's factory firmware
+    const otherZip = path.join(dir, "other_model.zip");
+    fs.writeFileSync(otherZip, await C.packBackup({ version: "SMC-PAD Pocket_004", raw: C.viewToRaw(other, 0x26000), view: other }));
+    const p = await open("open", { page: "install/index.html" });
+    const rmsg = () => p.js("document.querySelector('#r-msg').textContent");
+    assert.equal(await p.js("document.querySelector('#b-restore').disabled"), true, "nothing chosen yet");
+    await p.upload("#r-file", otherZip);
+    await p.until("document.querySelector('#r-msg').classList.contains('good')");
+    await p.click("#r-agree");
+    assert.equal(await p.js("document.querySelector('#b-restore').disabled"), true, "both boxes");
+    await p.click("#r-risk");
+    await p.click("#b-restore");
+    await p.until("document.querySelector('#r-msg').classList.contains('bad')", 20000);
+    assert.match(await rmsg(), /other model/);
+    assert.equal(await p.js("__pad.log.filter((l) => l[0] === 'restore' && l[1] === 0x16).length"), 1, "refused on its first piece");
+    assert.equal(await p.js("__pad.log.filter((l) => l[0] === 'restore' && l[1] === 0x17).length"), 0, "never handed over");
+    await p.upload("#r-file", zip);
+    await p.until("document.querySelector('#r-msg').classList.contains('good')");
+    assert.match(await rmsg(), /SMC_PAD_Pocket_004_20261219_1200\.zip: a backup of SMC-PAD Pocket_004, and it checks out/);
+    await p.shot("17-restore-ready");
+    await p.click("#b-restore");
+    await p.until("/Sending the factory firmware/.test(document.querySelector('#r-msg').textContent)");
+    await p.until("document.querySelector('#r-msg').classList.contains('good')", 120000);
+    assert.match(await rmsg(), /^Done: the Pocket runs its factory firmware, and the firmware in its flash is the backup.s, byte for byte/);
+    assert.equal(await p.js("__pad.mode"), "factory");
+    const want = await C.sha256(raw.subarray(0, 0x25000));           // from 0x25000 the factory firmware's settings
+    assert.equal(await p.js("import('/web/js/core.js').then((C) => C.sha256(__pad.raw.slice(0, 0x25000)))"), want, "the firmware is the backup's");
+    await p.shot("18-restored");
+    await p.click("[data-lang=ja]");
+    assert.match(await rmsg(), /工場出荷時のファームウェアで動いており/);
+    await p.click("[data-lang=en]");
+    assert.deepEqual(p.errors, []);
+    await p.close();
   },
   async "manual: both languages; every text in both; every link of the new pages leads somewhere"() {
     const p = await open("presets", { page: "manual/index.html" });

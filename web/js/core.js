@@ -152,8 +152,10 @@ raw.bin   the 512 KB as they are in the flash chip: the form needed to write the
 view.bin  the same flash as the firmware reads it (its program is plain here)
 info.json version, date and SHA-256 checksums
 
-It holds the maker's firmware and this pad's own calibration. Keep it, in more than one place, and do not publish it.
-The flash page cannot write it back: that needs the chip's ROM download mode.
+It holds the maker's firmware and this pad's own calibration and Bluetooth data. Keep it, in more than one place: the
+factory firmware cannot be downloaded anywhere. Do not publish it: the firmware is the maker's.
+Pocket Pad FM-1 1.2.0 and later write the factory firmware back from it, on this pad or another of the same model (each
+pad keeps its own calibration): the install page, "Back to the factory firmware".
 `;
 
 /** The backup file's bytes. `what`: { version, raw, view? }. */

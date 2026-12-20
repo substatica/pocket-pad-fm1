@@ -19,14 +19,16 @@ function entry(name, offset, size) {
   return b;
 }
 
-/** A factory flash as the factory firmware reads it ("view"). */
-export function fakeFactory() {
-  const names = [["app_area_head", 0, 0], ["app.bin", 0, 0], ["cfg_tool.bin", 0, 0], ["VM", VM - 0x1000, 0x54000], ["PRCT", 0, VM - 0x1000],
-    ["BTIF", 0x7a000, 0x1000], ["USR", 0x76000, 0x7000], ["KEY", 0x7e000, 0x1000], ["END", 0, 0]];
-  const raw = new Uint8Array(names.length * 32);
+/** A factory flash as the factory firmware reads it ("view"). `other`: the other model's build, which keeps the pad's
+ * data (and so ends its VM) elsewhere, as the Donner's does against the M-VAVE's. */
+export function fakeFactory({ other = false } = {}) {
+  const vm = [VM - 0x1000, other ? 0x52000 : 0x54000];
+  const names = [["app_area_head", 0, 0], ["app.bin", 0, 0], ["cfg_tool.bin", 0, 0], ["VM", ...vm], ["PRCT", 0, VM - 0x1000],
+    ["BTIF", other ? 0x77000 : 0x79000, 0x1000], ["USR", other ? 0x78000 : 0x7a000, other ? 0x6000 : 0x4000], ["KEY", 0x7e000, 0x1000]];
+  const raw = new Uint8Array(9 * 32);
   names.forEach((n, i) => raw.set(entry(...n), i * 32));
   const app = new Uint8Array(142188).map((_, i) => (i * 7 + (i >> 8) * 13) & 0xff);
-  const area = buildAppArea(app, new Uint8Array(864).fill(0x5a), readDir(raw), 0x1e00120, [VM - 0x1000, 0x54000], VM - 0x1000);
+  const area = buildAppArea(app, new Uint8Array(864).fill(0x5a), readDir(raw), 0x1e00120, vm, VM - 0x1000);
   const view = new Uint8Array(SIZE).fill(0xff);
   view.set(area, 0x1000);
   view.fill(0x33, 0x7e000, 0x7e200);                    // "calibration"
@@ -35,6 +37,18 @@ export function fakeFactory() {
   [entry("uboot.boot", 0x200, 0x800), entry("app_dir_head", 0x1000, 0x1000)].forEach((e, i) => s0.set(e.map((x, j) => x ^ K[j]), 0x20 + 32 * i));
   view.set(s0.map((x, i) => x ^ K[i]), 0);
   return view;
+}
+
+/** The data areas a factory directory places (all but VM and PRCT), as restore.h compares them. */
+const dataAreas = (dir) => readDir(dir).slice(3).filter((e) => e.name && e.name !== "VM" && e.name !== "PRCT");
+/** restore.h layout(): the image keeps every data area of the pad's where the pad has it, its VM clear of them. */
+function fits(areas, image) {
+  const d = readDir(image.subarray(0, 0x120)), vm = d.slice(3).find((e) => e.name === "VM");
+  if (!vm) return true;                                 // (not a factory firmware: the other checks say so)
+  return areas.every((a) => {
+    const m = d.slice(3).find((e) => e.name === a.name);
+    return m && m.offset === a.offset && m.size === a.size && !(vm.offset < a.offset + a.size && a.offset < vm.offset + vm.size);
+  });
 }
 
 const xorView = (b, vm) => {                            // view <-> raw, written here again on purpose
@@ -55,13 +69,15 @@ export class FakePocket {
     this.vm = vm;
     this.model = model;
     this.raw = xorView(view, vm);
+    this.areas = dataAreas(view.subarray(0x1000, 0x1120));   // the pad's data, as the bootloader's directory records it
     this.mode = "factory";                              // factory | installer | boot | open | off
     this.granted = { usb: false, serial: false };
     this.fault = {};                                    // dropWrite0: lose the answer and the data of the nth sector 0 write
     this.log = [];
     this.listeners = new Set();
     this.delay = 0;
-    this.fm = { version: "1.0.0", last: 0 };            // Pocket Pad FM-1's updater; version null: one without
+    this.fm = { version: "1.0.0", last: 0, restore: true };   // Pocket Pad FM-1's updater; version null: one without;
+                                                        // restore false: one without the restore (before 1.2.0)
   }
   get app() {                                           // what the uboot starts
     return appDirHead(this.raw.subarray(0, SECTOR)).target;
@@ -136,6 +152,7 @@ export class FakePocket {
     const get7 = (x) => x.reduceRight((v, y) => v * 128 + y, 0), put7 = (v, n) => Array.from({ length: n }, (_, i) => Math.floor(v / 2 ** (7 * i)) & 0x7f);
     const largest = 0x71000 - 0x30000;
     if (!fm.version) return;
+    if (code >= 0x14 && code <= 0x17) return fm.restore && this.restore(code, b, say, get7, put7);
     this.log.push(["update", code, b.length ? get7(b.slice(0, 3)) : 0]);
     if (code === 0x10) { say(1, fm.last, ...put7(largest, 3), ...new TextEncoder().encode(fm.version)); fm.last = 0; return; }
     if (code === 0x11) {
@@ -169,6 +186,59 @@ export class FakePocket {
         fm.last = 1;
         if (fm.after) fm.version = fm.after;          // (the version of what was sent)
         setTimeout(() => { this.mode = "open"; }, 100);
+      }, this.delay + 20);
+    }
+  }
+  // ------------------------------------------------------------------ putting the factory firmware back (restore.h)
+  restore(code, b, say, get7, put7) {
+    const fm = this.fm, parts = (fm.parts ??= {});
+    this.log.push(["restore", code, b[0], b.length > 3 ? get7(b.slice(1, 4)) : 0]);
+    if (code === 0x14) {
+      const crcs = Array.from({ length: 11 }, (_, i) => crc32(this.raw.subarray(0x75000 + i * SECTOR, 0x76000 + i * SECTOR)));
+      return say(this.fault.noRoom ? 10 : 1, ...put7(0x980f, 3), ...crcs.flatMap((c) => put7(c, 5)));
+    }
+    const part = b[0];
+    if (code === 0x15) {
+      const size = get7(b.slice(1, 4)), crc = get7(b.slice(4, 9));
+      if (part !== 1 && part !== 2) return say(part, 0);
+      if (part === 1 ? size !== 0x25000 : size <= 0x120 || size > 0x2000) { parts[part] = null; return say(part, 2); }
+      parts[part] = { size, crc, data: new Uint8Array(size), next: 0, last: -1 };
+      return say(part, 1);
+    }
+    const job = parts[part];
+    if (code === 0x16) {
+      const off = get7(b.slice(1, 4)), plain = [];
+      for (let i = 4; i < b.length; i += 8) for (let j = 1; j < 8 && i + j < b.length; j++) plain.push(b[i + j] | (((b[i] >> (j - 1)) & 1) << 7));
+      if (!job) return say(part, ...put7(off, 3), 9);
+      if (off === job.last) return say(part, ...put7(off, 3), 1);
+      if (off !== job.next) return say(part, ...put7(off, 3), 6);
+      if (part === 1 && off === 0 && !fits(this.areas, Uint8Array.from(plain))) { parts[1] = null; return say(part, ...put7(off, 3), 16); }
+      job.data.set(plain, off); job.last = off; job.next = off + plain.length;
+      return say(part, ...put7(off, 3), 1);
+    }
+    if (code === 0x17) {
+      const [im, inst] = [parts[1], parts[2]];
+      fm.parts = null;
+      if (this.fault.go) return say(this.fault.go);
+      if (!im || !inst) return say(9);
+      if (im.next !== im.size || inst.next !== inst.size) return say(6);
+      if (crc32(im.data) !== im.crc || crc32(inst.data) !== inst.crc) return say(7);
+      const d = readDir(im.data);
+      if (d[0].offset !== 0x1e00120 || crc16(im.data.subarray(0x20, d[0].size)) !== d[0].dataCrc) return say(8);
+      if (d.find((e) => e.name === "VM")?.offset !== 0x25000) return say(11);
+      if (!fits(this.areas, im.data)) return say(16);
+      if (!new TextDecoder("latin1").decode(inst.data).includes("PPFR installer 1")) return say(12);
+      say(1);
+      setTimeout(() => {                                // the restart, the installer, and the factory firmware
+        this.mode = "off";
+        this.raw.set(sfcEncryptAt(im.data, 0x1000), 0x1000);
+        this.raw.fill(0xff, 0x26000, 0x75000);
+        this.vm = 0x26000;
+        this.view = null;
+        setTimeout(() => {
+          this.mode = "factory";
+          this.raw[0x25010] ^= 0x01;                    // the factory firmware updates its settings (VM) as it starts
+        }, this.restoreMs ?? 100);
       }, this.delay + 20);
     }
   }

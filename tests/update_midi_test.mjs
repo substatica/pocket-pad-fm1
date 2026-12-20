@@ -55,7 +55,7 @@ const update = (fw) => [U.beginMessage(fw), ...Array.from({ length: Math.ceil(fw
 
 test("before any update: protocol 1, no copy, its version, the room left", { skip }, () => {
   const i = new Pocket().info();
-  assert.deepEqual(i, { protocol: 1, last: 0, largest: 0x71000 - 0x30000, version: "1.1.0" });
+  assert.deepEqual(i, { protocol: 1, last: 0, largest: 0x71000 - 0x30000, version: "1.2.0" });
 });
 
 test("a whole update: every piece answered, then the copy and the restart; stored as the bootloader would", { skip }, () => {

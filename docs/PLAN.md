@@ -38,13 +38,16 @@ must not be published. The raw file's app area has not been compared with a ROM-
 
 1. **Other FM-1 firmwares without 5 V.** The one tested, X0X, attached. The factory firmware, murmur and others are not tested.
    Fallback: the USB-C charge splitter that murmur and flutter already use.
-2. **The install erases the factory firmware, and the bootloader cannot put it back.** The documented way back is the
-   chip's ROM download mode, using an RP2040 or ESP32-S3 on a cut USB cable. A Cardputer ADV running
+2. **The install erases the factory firmware.** From 1.2.0, Pocket Pad FM-1 puts it back from the pad's backup over the
+   normal cable (README, "Back to the factory firmware"; `sketches/PocketHost/restore_format.h`): it hands over to a restore
+   installer at 0x1000, which writes the factory app area back and empties the free flash; sector 0 is never written.
+   Tested on a simulated flash with a power cut at every step and against both real backups; not yet run on a pad. The
+   last resort, for a pad that no longer starts at all, is still the chip's ROM download mode, using an RP2040 or ESP32-S3
+   on a cut USB cable. A Cardputer ADV running
    [cardputer-synth-rescue](https://github.com/jvitkauskas/cardputer-synth-rescue) sends the same key and may do it over a
    normal cable; nobody has reported trying that on a Pocket. Its automatic repair is for other devices: do not use it here.
-   **Untested lead, cable only:** the SDK's `go_mask_usb_updata()` (msd_upgrade.c) sets `nvram_set_boot_state(2)`, a call in this
-   chip's ROM, and resets, which should start the ROM's USB download mode without a key. If it does, a desktop tool could
-   restore the backup, and M-Flasher could support the Pocket.
+   The SDK's `go_mask_usb_updata()` (msd_upgrade.c, `nvram_set_boot_state(2)`) should start that ROM mode without a key,
+   but the chip then appears as USB mass storage, which a browser cannot reach and a computer only as administrator.
 3. **Losing power during the two sector 0 writes** (well under a second each) needs the same ROM mode to recover.
 4. **The role probe is new.** A sleeping computer sees the Pocket reconnect every 2 s.
 

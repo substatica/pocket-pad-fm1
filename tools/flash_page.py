@@ -17,7 +17,8 @@ import sys
 import webbrowser
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-FILES = {"app": "build/PocketHost.bin", "boot": "build/base/boot.bin", "install": "build/base/install.bin"}
+FILES = {"app": "build/PocketHost.bin", "boot": "build/base/boot.bin", "install": "build/base/install.bin",
+         "restore": "build/base/restore.bin"}
 
 
 def firmware_version():

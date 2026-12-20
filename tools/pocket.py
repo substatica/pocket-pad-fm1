@@ -13,8 +13,8 @@ tools/backup_stock.py made of this very pad (backups/).
 
 The install is the base's (open-smc-pad-pocket, host/install_from_stock.py and fw/boot/install.c: read their heads),
 with ports found by asking instead of by name, and these checks first: the pad's flash equals the backup, and what
-would be written reads back, in a simulation, as the images meant. The factory firmware cannot be put back by the
-bootloader: that takes the chip's ROM download mode (docs/PLAN.md).
+would be written reads back, in a simulation, as the images meant. The factory firmware goes back from the backup with
+Pocket Pad FM-1 1.2.0 or later: tools/midi_update.py restore, or the install page (README, "Back to the factory firmware").
 """
 import argparse
 import glob
@@ -131,7 +131,9 @@ def make_images(J, pad_dir, cfg, vm):
 
 def do_install(J, pad, view, vm, write):
     say("== is this the pad the backup is of?")
-    for a, n in ((0, 0x2000), (0x7E000, SECTOR), (DEST, vm - DEST if write else 0x2000)):
+    # the firmware up to its VM (vm - DEST: the directory's offsets are flash addresses), not the VM: the factory
+    # firmware updates its settings there each time it starts
+    for a, n in ((0, 0x2000), (0x7E000, SECTOR), (DEST, vm - 2 * DEST if write else 0x2000)):
         if pad.read(a, n) != view[a:a + n]:
             die(f"the pad's flash at {a:#x} is not what the backup has: make a new one (tools/backup_stock.py)")
     say(f"   yes ({'all of the firmware' if write else 'a sample'} compared)")

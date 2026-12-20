@@ -33,10 +33,15 @@
 <section class="card" id="flash" data-state="off">
   <h2>3. Flash</h2>
   <div id="factory-only">
-    <p>This replaces the factory firmware with an open bootloader, then Pocket Pad FM-1. <strong>There is no way back to the factory firmware from this page.</strong>
-      Putting the backup back needs the chip's download mode and extra hardware.</p>
+    <p>This replaces the factory firmware with an open bootloader, then Pocket Pad FM-1.</p>
+    <p><strong>Keep the backup you just saved: it is your way back to the factory firmware.</strong> The <a href="install/index.html">install page</a>
+      puts the factory firmware back from a backup, and the factory firmware cannot be downloaded anywhere. Without a backup, this
+      Pocket cannot go back to its factory firmware. Another owner's backup of the same model would also work, but there is no place
+      to get one, so keep yours, in more than one place.</p>
     <p>Do not switch off or unplug the Pocket unless this page says so. If power fails at the wrong moment, the Pocket may not start again without that hardware.</p>
-    <p><label><input type="checkbox" id="agree"> I have the backup and want to replace the factory firmware.</label></p>
+    <p><label><input type="checkbox" id="agree"> I have saved the backup file and checked that it is there. I understand that the factory
+      firmware can be put back only from a backup.</label></p>
+    <p><label><input type="checkbox" id="risk"> I do this at my own risk: Pocket Pad FM-1 and its authors take no responsibility for errors, damaged pads, lost backups or any other mishap.</label></p>
   </div>
   <p class="small">Firmware: <span id="fw">loading…</span> <button class="plain" id="b-file">Use another file</button>
     <input type="file" id="file" accept=".bin" hidden></p>
@@ -63,6 +68,7 @@
   <a href="https://github.com/DRCRecoveryData/open-smc-pad-pocket">open-smc-pad-pocket</a>; parts of this page are from it and from
   <a href="https://github.com/nzimas/12-step-program">12-Step Program</a> (MIT).
   Source: <a href="https://github.com/substatica/pocket-pad-fm1">github.com/substatica/pocket-pad-fm1</a> (MIT).</p>
+<p class="small">No warranty: Pocket Pad FM-1 is provided as is. Its authors take no responsibility for errors, damaged or unusable pads, lost backups or any other mishap; installing, backing up and restoring are at your own risk.</p>
 </main>
 <script src="vendor/smcpad.js"></script>
 <script type="module" src="js/page.js"></script>

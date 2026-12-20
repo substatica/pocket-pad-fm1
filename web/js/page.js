@@ -34,12 +34,12 @@ function render() {
   cards.backup.dataset.state = mode ? "on" : "off";
   cards.flash.dataset.state = mode && (!fac || backup) ? "on" : "off";
   $("#backup-text").textContent = fac
-    ? "Saves the whole flash: the factory firmware and this Pocket's own calibration. Keep the file, because neither can be downloaded anywhere. This takes a minute or two and changes nothing on the Pocket."
+    ? "Saves the whole flash: the factory firmware and this Pocket's own calibration. The factory firmware can be put back later only from a backup, and it cannot be downloaded anywhere: keep this file, in more than one place. This takes a minute or two and changes nothing on the Pocket."
     : "Optional. Saves the whole flash as it is now: the open bootloader, its firmware and this Pocket's calibration. This is not a copy of the factory firmware.";
   $("#factory-only").hidden = !fac;
   $("#b-connect").disabled = $("#b-boot").disabled = busy;
-  $("#b-backup").disabled = $("#b-file").disabled = $("#agree").disabled = busy;
-  $("#b-flash").disabled = busy || !fw || (fac && (!$("#agree").checked || !boot || !install));
+  $("#b-backup").disabled = $("#b-file").disabled = $("#agree").disabled = $("#risk").disabled = busy;
+  $("#b-flash").disabled = busy || !fw || (fac && (!$("#agree").checked || !$("#risk").checked || !boot || !install));
   $("#b-flash").textContent = fac ? "Replace the factory firmware" : "Flash";
 }
 const guard = (e) => { e.preventDefault(); e.returnValue = ""; };
@@ -293,7 +293,7 @@ $("#b-connect").onclick = () => run("connect", connect);
 $("#b-boot").onclick = () => run("connect", async () => { await pickDfu(); mode = "boot"; $("#b-boot").hidden = true; found(); });
 $("#b-backup").onclick = () => run("backup", makeBackup);
 $("#b-flash").onclick = () => run("flash", flash);
-$("#agree").onchange = render;
+$("#agree").onchange = $("#risk").onchange = render;
 $("#b-file").onclick = () => $("#file").click();
 $("#file").onchange = async (e) => {
   const f = e.target.files[0];

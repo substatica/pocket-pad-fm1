@@ -51,6 +51,7 @@ static int simStoreWrite(int key, const void *buf, int len) {
 // its result for the next start (POCKET_FLASH.crumb) and ends the run, as the restart does.
 #define POCKET_SIM
 #include "update.h"
+#include "restore.h"
 static const uint16_t SIM_KEY = 0x980F;
 static const uint32_t SIM_RUNNING = 0x26350;      // the running firmware's size, in its directory
 static uint8_t simFlash[0x80000];
@@ -74,15 +75,17 @@ static void simFlashLoad() {
   fwupdate::cipher(dir, sizeof dir, fwupdate::APP, SIM_KEY);
   memcpy(simFlash + fwupdate::APP, dir, sizeof dir);
 }
+// (writes outside the free flash are refused, as a bug would be caught: the restore hands over at 0x1000, nothing writes
+// the VM, sector 0 or the pad's data)
 static int flashErase(uint32_t a) {
   simFlashLoad();
-  if (a & 0xFFF || a < fwupdate::APP || a >= fwupdate::VM) return -1;
+  if (a & 0xFFF || a < RESTORE_DEST || a >= fwupdate::VM) return -1;
   memset(simFlash + a, 0xFF, 0x1000);
   return 0;
 }
 static int flashProgram(uint32_t a, const uint8_t *d, uint32_t n) {
   simFlashLoad();
-  if (!n || (a & 255) + n > 256 || a < fwupdate::APP || a >= fwupdate::VM) return -1;
+  if (!n || (a & 255) + n > 256 || a < RESTORE_DEST || a >= fwupdate::VM) return -1;
   for (uint32_t i = 0; i < n; i++) simFlash[a + i] &= d[i];
   return 0;
 }
@@ -110,6 +113,12 @@ static void copyAndReset(uint32_t dst, uint32_t src, uint32_t len, uint32_t eras
   uint32_t v = 0x5CD00000u;
   if (f) { fwrite(&v, sizeof v, 1, f); fclose(f); }
   printf("{\"restart\":\"update\"}\n");
+  fflush(stdout);
+  exit(0);
+}
+// the restore's restart: the installer runs next (tests/restore_test.cpp runs it on POCKET_FLASH)
+static void restartForRestore() {
+  printf("{\"restart\":\"restore\"}\n");
   fflush(stdout);
   exit(0);
 }

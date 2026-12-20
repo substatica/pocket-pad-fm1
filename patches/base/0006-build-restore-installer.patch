@@ -1,0 +1,12 @@
+diff --git a/fw/boot/build.sh b/fw/boot/build.sh
+index 51be8c8..b2cc13f 100755
+--- a/fw/boot/build.sh
++++ b/fw/boot/build.sh
+@@ -41,5 +41,7 @@ docker run --rm --platform linux/amd64 \
+             /tinyusb/src/tusb.c /tinyusb/src/common/tusb_fifo.c /tinyusb/src/device/usbd.c \
+             /tinyusb/src/device/usbd_control.c /tinyusb/src/class/dfu/dfu_device.c
+         link install install.ld install.c flash.c jlfs.c libc.c
++        # Pocket Pad FM-1: the restore installer, when tools/build_base.sh has put it here (fw/restore/)
++        [ ! -f restore.c ] || link restore restore.ld restore.c flash.c jlfs.c libc.c
+     '
+ ls -l "$ROOT/fw/boot/out/boot.bin" "$ROOT/fw/boot/out/install.bin"

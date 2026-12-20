@@ -27,8 +27,9 @@
 #include "savers.h"
 #include "intros.h"
 #include "update.h"
+#include "restore.h"
 
-const char FIRMWARE_VERSION[] = "1.1.0";        // Pocket Pad FM-1's; a release is tagged v<this>
+const char FIRMWARE_VERSION[] = "1.2.0";        // Pocket Pad FM-1's; a release is tagged v<this>
 
 enum { AT_OFF, AT_PAD, AT_CHANNEL };            // pressure: not sent, polyphonic aftertouch, channel aftertouch
 
@@ -105,6 +106,7 @@ extern uint32_t UPDATA_BEG;                     // kept across a reset: the upda
 int smcpad_flash_erase_sector(uint32_t addr, int attempts);                     // the base's core: smcpad_flash.c
 int smcpad_flash_program(uint32_t addr, const uint8_t *data, uint32_t len, int attempts);
 int smcpad_flash_copy_and_reset(uint32_t dst, uint32_t src, uint32_t len, uint32_t erase_len);
+void smcpad_reset(void);                                                        // off USB, then a chip reset
 }
 static int flashErase(uint32_t a) { return smcpad_flash_erase_sector(a, 3) > 0 ? 0 : -1; }
 static int flashProgram(uint32_t a, const uint8_t *d, uint32_t n) { return smcpad_flash_program(a, d, n, 3) > 0 ? 0 : -1; }
@@ -112,9 +114,11 @@ static void flashRead(uint32_t a, uint8_t *d, uint32_t n) { memcpy(d, (const voi
 static uint16_t chipKey() { return boot_info[7] & 0xFFFF; }
 static uint32_t takeCopyResult() { uint32_t v = UPDATA_BEG; if ((v & 0xFFFF0000u) == 0x5CD00000u) UPDATA_BEG = 0; return v; }
 static void copyAndReset(uint32_t dst, uint32_t src, uint32_t len, uint32_t erase) { smcpad_flash_copy_and_reset(dst, src, len, erase); }
+static void restartForRestore() { smcpad_reset(); }
 #endif
 static fwupdate::Flash flashOps = { flashErase, flashProgram, flashRead, 0 };
 static fwupdate::Updater updater(flashOps);
+static fwrestore::Restorer restorer(flashOps);  // putting the factory firmware back (restore.h)
 static uint8_t lastUpdate;          // how the copy before this start went: 0 there was none, 1 checked, 2 it had problems
 const uint32_t UPDATE_QUIET_MS = 30000;   // an update that has had no message for this long is given up
 static uint32_t updateAt;           // its last message
@@ -298,6 +302,14 @@ static bool choosePreset(int n, bool store) {
 //   12 offset <data>      ->  52 offset result    a piece of at most 512 bytes, 7 in 8 (update.h pack), in order
 //   13                    ->  53 result      all checked: then it copies itself and restarts, back in a few seconds
 // result: 1 done; else update.h's Result. A firmware without these does not answer 10.
+// Putting the factory firmware back (restore.h, restore_format.h), from 1.2.0; a part is 1 the factory image, 2 the
+// installer, each sent plain like an update:
+//   14                    ->  54 <room: 1, or 10 too big> <chip key, 3 groups> <CRC32 of each sector 0x75000..0x7F000>
+//   15 part size crc32    ->  55 part result         its staging erased for it
+//   16 part offset <data> ->  56 part offset result  a piece, as for 12
+//   17                    ->  57 result      all checked, the bootloader's slot copied aside and the installer handed
+//                                            over to: then it restarts, and the installer puts the factory firmware
+//                                            back (about 15 s). result: 1 done; else restore.h's Result
 // When the Pocket is the host, the device (an FM-1) has only 01, 03, 04, 06 and 07, and its 03 and 04 are not stored: a
 // firmware may switch often, which would wear the flash. The preset the player chose comes back at the next power-on, the
 // player's menu pads when the FM-1 is unplugged.
@@ -334,7 +346,7 @@ static void onSysEx(const uint8_t *m, int len, bool editor) {
   int args = len - 6;
   talks = true;
   activeAt = millis();
-  if (m[4] >= 0x11 && m[4] <= 0x13) updateAt = activeAt;     // (the update is still coming)
+  if (m[4] >= 0x11 && m[4] <= 0x17) updateAt = activeAt;     // (the update or the restore is still coming)
   if (m[4] == 6 && args % 4 == 0) takeColors(arg, args);
   else if (m[4] == 7 && args == 0) taken = 0;
   else if (m[4] == 1 && args == 0) {
@@ -396,6 +408,7 @@ static void onSysEx(const uint8_t *m, int len, bool editor) {
     sendSysEx(r, sizeof r - 1);
   } else if (m[4] == 0x11 && args == 8) {
     sendNoteOffs();                                   // (a held note must not hang while the flash is busy)
+    restorer.abandon();                               // (they share the free flash)
     const uint8_t r[] = { 0x51, updater.begin(fwupdate::get7(arg, 3), fwupdate::get7(arg + 3, 5)) };
     sendSysEx(r, sizeof r);
   } else if (m[4] == 0x12 && args > 3 && args <= 3 + (int)fwupdate::packedSize(fwupdate::CHUNK)) {
@@ -414,6 +427,34 @@ static void onSysEx(const uint8_t *m, int len, bool editor) {
       copyAndReset(fwupdate::APP, updater.source(), updater.length(), updater.eraseLength());
       const uint8_t no[] = { 0x53, fwupdate::REFUSED };    // only if the core refused its arguments
       sendSysEx(no, sizeof no);
+    }
+  } else if (m[4] == 0x14 && args == 0) {
+    uint32_t crcs[fwrestore::DATA_SECTORS];
+    restorer.dataCrcs(crcs);
+    uint8_t r[5 + 5 * fwrestore::DATA_SECTORS] = { 0x54, (uint8_t)(restorer.room() ? fwrestore::OK : fwrestore::NO_ROOM) };
+    fwupdate::put7(r + 2, flashOps.key, 3);
+    for (uint32_t i = 0; i < fwrestore::DATA_SECTORS; i++) fwupdate::put7(r + 5 + 5 * i, crcs[i], 5);
+    sendSysEx(r, sizeof r);
+  } else if (m[4] == 0x15 && args == 9) {
+    sendNoteOffs();
+    updater.abandon();
+    const uint8_t r[] = { 0x55, arg[0], restorer.begin(arg[0], fwupdate::get7(arg + 1, 3), fwupdate::get7(arg + 4, 5)) };
+    sendSysEx(r, sizeof r);
+  } else if (m[4] == 0x16 && args > 4 && args <= 4 + (int)fwupdate::packedSize(fwupdate::CHUNK)) {
+    static uint8_t data[fwupdate::CHUNK];
+    uint32_t n = fwupdate::unpack(arg + 4, args - 4, data);
+    const uint8_t r[] = { 0x56, arg[0], arg[1], arg[2], arg[3], restorer.piece(arg[0], fwupdate::get7(arg + 1, 3), data, n) };
+    sendSysEx(r, sizeof r);
+  } else if (m[4] == 0x17 && args == 0) {
+    sendNoteOffs();
+    const uint8_t r[] = { 0x57, restorer.go() };
+    sendSysEx(r, sizeof r);
+    if (restorer.readyToRestart()) {
+      smcpad_usbmidi_flush();
+      for (int pad = 0; pad < 16; pad++) SMCPad.padColor(pad, 0x201000);
+      SMCPad.show();
+      delay(300);                                     // (the answer on its way)
+      restartForRestore();                            // the installer is at 0x1000 now
     }
   } else if (m[4] == 9 && args == 1) {
     bool ok = arg[0] < savers::KINDS;
@@ -449,7 +490,7 @@ static void onNote(uint8_t status, uint8_t note, uint8_t velocity) {
 
 // SysEx comes in USB-MIDI packets of code 4 (it goes on) and 5, 6, 7 (it ends, with 1, 2, 3 bytes)
 static void readMidi(bool editor) {
-  static uint8_t buf[6 + 3 + 586];                    // the longest: 12 with a whole piece (update.h packedSize(512) = 586)
+  static uint8_t buf[6 + 4 + 586];                    // the longest: 16 with a whole piece (update.h packedSize(512) = 586)
   static int len = -1;                                // -1: not in a message, or in one that is too long
   uint8_t p[4];
   while (smcpad_usbmidi_read(p)) {
@@ -711,6 +752,8 @@ void loop() {
   }
   readMidi(state == COMPUTER);
   if (updater.total() && millis() - updateAt >= UPDATE_QUIET_MS) updater.abandon();   // (its lights would stay up)
+  if ((restorer.received(fwrestore::IMAGE) || restorer.received(fwrestore::INSTALLER)) && millis() - updateAt >= UPDATE_QUIET_MS)
+    restorer.abandon();
   show(state);
   if (Serial.available()) {
     switch (Serial.read()) {

@@ -1,6 +1,6 @@
 #!/bin/bash
-# Build what the install needs (tools/fetch_platform.sh first): the base's bootloader and installer (their script wants
-# Docker: docker_shim.sh). The result, with the base's Python modules tools/pocket.py uses, goes to build/base/.
+# Build what the install needs (tools/fetch_platform.sh first): the base's bootloader and installer, and our restore
+# installer (fw/restore/), with the base's script (it wants Docker: docker_shim.sh). The result, with the base's Python modules tools/pocket.py uses, goes to build/base/.
 #   tools/build_base.sh [sketch dir]     also build that sketch of the base's, as a baseline
 set -euo pipefail
 
@@ -17,8 +17,10 @@ done
 
 cd "$P"
 [ $# = 0 ] || host/build_sketch.sh "$1"
+# Pocket Pad FM-1's restore installer (fw/restore/) is built with the base's installer, from its flash code
+cp "$HERE"/fw/restore/restore.{c,ld} "$HERE/sketches/PocketHost/restore_format.h" fw/boot/
 fw/boot/build.sh
 mkdir -p "$HERE/build/base"
-cp fw/boot/out/{boot,install}.bin host/{bootpkg,jlimage,install_from_stock,sinco_flash,sinco_dump}.py "$HERE/build/base/"
+cp fw/boot/out/{boot,install,restore}.bin host/{bootpkg,jlimage,install_from_stock,sinco_flash,sinco_dump}.py "$HERE/build/base/"
 cp sdk/fw-AC63_BT_SDK/cpu/br25/tools/cfg_tool.bin "$HERE/build/base/" 2>/dev/null || true
 sha256sum "$HERE"/build/base/*.bin
