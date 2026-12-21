@@ -1,0 +1,193 @@
+diff --git a/fw/smcpad/smcpad_flash.c b/fw/smcpad/smcpad_flash.c
+--- a/fw/smcpad/smcpad_flash.c
++++ b/fw/smcpad/smcpad_flash.c
+@@ -755,3 +755,177 @@
+     local_irq_disable();
+     copy_and_reset_ram(port, dst, src, len, erase_len);
+ }
++
++/* (Pocket Pad FM-1) Into the mask ROM's USB download mode (BR25 UBOOT1.00, USB 4C4A:2542) over the normal cable, where
++ * M-Flasher backs the flash up, restores and installs (its flash loader: loader/ in Pocket Pad FM-1's repository). The
++ * flash is not touched.
++ *
++ * The ROM opens its download mode when it starts with nvram_set_boot_state(2) ("USB soft key") in its RAM, as the
++ * SDK's go_mask_usb_updata() sets it for JieLi's tool. Entered from this running firmware rather than from a reset,
++ * the ROM finds the chip as the firmware left it, so everything a reset would undo is undone first (each one was the
++ * reason a try failed):
++ *  - the RAM protection off (it covers the boot-state word), the ROM's own RAM (0x31B60..0x31E78) and the interrupt
++ *    table (0x31F00) cleared -- left as they were, the ROM's download path ran into this firmware's hooks;
++ *  - the main clock back on the RC, and SYS_DIV 0: with the firmware's lsb/3 the ROM mismeasures the crystal against
++ *    the host's USB frames and sets its PLL wrong (the host then sees a device that does not answer);
++ *  - the MMU off (its TLB at 0x10000 holds the boot-state word, so that is written only after), the EMU checks and
++ *    stack limits off, and the hardware breakpoints the SDK sets on the ROM (BP0 on its interrupt lock at 0x112a20:
++ *    with no firmware to take it, the ROM faulted on its first lock);
++ *  - the interrupt controller as after a reset, and the jump to the ROM's reset vector made from an interrupt, in
++ *    supervisor mode, as a reset starts it (from a task, user mode, the ROM faults on its first cli).
++ * TIMER5 makes that interrupt, and stays on in the ROM as a small helper (rom_helper): the ROM's start-up turns on the
++ * long-press reset on PB1 (P3_PINR_CON), which this board holds low, so the chip reset 8 s in; the helper turns it off
++ * once the ROM is in its download mode, and after about two minutes resets the chip, which starts this firmware again,
++ * so a pad nobody connects to comes back by itself. M-Flasher's loader stops the helper when it starts. The ROM's own
++ * watchdog (4 s) is fed by its download loop. */
++extern void nvram_set_boot_state(u32 state);                /* mask ROM, 0x117fc8 (sdk.ld) */
++extern void ram_protect_close(void);                        /* SDK (asm/debug.h) */
++#include "asm/hwi.h"
++#include "asm/irq.h"
++#define UPGRADE_USB_SOFT_KEY    2
++#define ROM_P33_AND_1BYTE   ((void (*)(u32, u32))0x117d50u)     /* mask ROM stubs (sdk.ld) */
++#define ROM_CHIP_RESET      ((void (*)(u32, u32))0x117fccu)
++#define ROM_SYS_HZ          (*(volatile u32 *)0x31C04)          /* the ROM's clock: 48 MHz once its PLL runs (download mode) */
++#define P3_PINR_CON         0x94
++#define IRQ_TABLE           ((volatile u32 *)0x31F00)
++
++/* What the helper did, for a look afterwards (the base's no-init RAM: the fault record's frame, which only a crash
++ * writes): magic, interrupts so far, bit 0 the pin reset turned off, bit 1 the timed reset. */
++#define HELPER              ((volatile u32 *)0x31728)
++#define HELPER_MAGIC        0x524F4D48u                         /* "ROMH" */
++#define HELPER_TICKS        240000u
++
++static RAMFN ___interrupt void rom_helper(void)
++{
++    u32 pc, n;
++
++    __asm__ volatile("%0 = reti" : "=r"(pc));
++    JL_TIMER5->CON |= BIT(14);
++    n = ++HELPER[1];
++    /* the ROM's cli masks this interrupt, so it never lands inside one of the ROM's P33 transfers; the PC check is
++     * a second guard (its P33 routines) */
++    if (!(HELPER[2] & 1) && ROM_SYS_HZ == 48000000 && (pc < 0x115e80 || pc > 0x1160a0)) {
++        ROM_P33_AND_1BYTE(P3_PINR_CON, 0xFE);
++        HELPER[2] |= 1;
++    }
++    if (n >= HELPER_TICKS) {
++        HELPER[2] |= 2;
++        ROM_CHIP_RESET(0, 0);
++    }
++}
++
++/* Any exception in the ROM before it installs its own handler: back to this firmware. */
++static RAMFN ___interrupt void rom_exception(void)
++{
++    ROM_CHIP_RESET(0, 0);
++}
++
++/* The interrupt controller as a reset leaves it, but for TIMER5 (the helper) and the exceptions (0, 1): the firmware's
++ * sources off, and IPMASK 0 -- local_irq_disable() sets it to 6, which would mask the ROM's own USB interrupt. */
++static RAMFN void irq_controller_reset(void)
++{
++    volatile u32 *icfg = &q32DSP(0)->ICFG00;
++    u32 keep = icfg[IRQ_TIME5_IDX >> 3] & (0xFu << ((IRQ_TIME5_IDX & 7) * 4));
++    u32 keep0 = icfg[0] & 0xFF;
++
++    for (int i = 0; i < 8; i++) {
++        icfg[i] = 0;
++    }
++    icfg[IRQ_TIME5_IDX >> 3] = keep;
++    icfg[0] |= keep0;
++    q32DSP(0)->IPMASK = 0;
++    __asm__ volatile("csync");
++}
++
++/* TIMER5's first interrupt after rom_download_ram(): supervisor mode, as a reset starts the ROM. */
++static RAMFN __attribute__((noreturn)) void rom_svc(void)
++{
++    JL_TIMER5->CON |= BIT(14);
++    IRQ_TABLE[IRQ_TIME5_IDX] = (u32)rom_helper;             /* TIMER5 from now on */
++    *(volatile u32 *)0x100300 &= ~BIT(0);                   /* the MMU off: its TLB is in the ROM's RAM */
++    JL_CLOCK->SYS_DIV = 0;                                  /* hsb and lsb undivided */
++    q32DSP(0)->EMU_CON = 0;                                 /* the firmware's EMU checks off */
++    q32DSP(0)->BPCON = 0;                                   /* and the SDK's breakpoints on the ROM */
++    q32DSP(0)->BP0 = 0;
++    q32DSP(0)->BP1 = 0;
++    q32DSP(0)->BP2 = 0;
++    q32DSP(0)->BP3 = 0;
++    q32DSP(0)->ETM_CON = 0;
++    __asm__ volatile("csync");
++    irq_controller_reset();
++    nvram_set_boot_state(UPGRADE_USB_SOFT_KEY);             /* only now: it sits in the MMU's TLB */
++    __asm__ volatile(                                       /* icfg as a reset leaves it, then the ROM's reset vector */
++        "icfg = %0\n\t"
++        "csync\n\t"
++        "goto %1\n\t" :: "r"(0), "r"(0x110000));
++    for (;;) {
++    }
++}
++
++static RAMFN __attribute__((noreturn)) void rom_download_ram(void)
++{
++    ram_protect_close();
++    for (volatile u32 *p = (volatile u32 *)0x31B60; p < (volatile u32 *)0x31E78; p++) {
++        *p = 0;                                             /* the ROM's own RAM (_MASK_MEM) */
++    }
++    for (int i = 0; i < 64; i++) {
++        IRQ_TABLE[i] = 0;
++    }
++    IRQ_TABLE[IRQ_EMUEXCPT_IDX] = (u32)rom_exception;
++    IRQ_TABLE[IRQ_EXCEPTION_IDX] = (u32)rom_exception;
++    q32DSP(0)->EMU_SSP_L = 0;                               /* stack limits off: they are the firmware's */
++    q32DSP(0)->EMU_SSP_H = 0xFFFFFFFF;
++    q32DSP(0)->EMU_USP_L = 0;
++    q32DSP(0)->EMU_USP_H = 0xFFFFFFFF;
++    /* The main clock back on the RC, as a reset leaves it: the ROM's first step (0x117336) only clears bit 8 of
++     * MAIN_CLOCK_SEL, which turns the firmware's PLL (7) into a reserved 3. */
++    JL_CLOCK->CLK_CON0 |= BIT(0) | BIT(1);                  /* RC on, 16 MHz */
++    for (u32 i = 0; i < 2000; i++) {
++        __asm__ volatile("nop");
++    }
++    JL_CLOCK->CLK_CON0 &= ~(7u << 6);                       /* MAIN_CLOCK_SEL: RC */
++    for (u32 i = 0; i < 200; i++) {
++        __asm__ volatile("nop");
++    }
++    IRQ_TABLE[IRQ_TIME5_IDX] = (u32)rom_svc;                /* the next TIMER5 interrupt */
++    irq_controller_reset();
++    __asm__ volatile("sti");
++    for (;;) {
++    }
++}
++
++/* Off the bus, as the base's `J` (smcpad_bringup.c cmd_jump_to_rom): PHY off and no pull-ups, so the host sees the pad
++ * leave, and finds the ROM's download mode as a new device when the ROM pulls D+ up again. */
++#include "asm/gpio.h"
++#include "asm/usb.h"
++void smcpad_usb_detach(void)
++{
++    local_irq_disable();
++    JL_USB->CON0 = 0;                                       /* PHY off, SIE in reset */
++    JL_USB_IO->CON0 &= ~(BIT(DPPU) | BIT(DMPU) | BIT(DPPD) | BIT(DMPD));
++    usb_iomode(1);
++    gpio_set_pull_up(IO_PORT_DP, 0);
++    gpio_set_pull_down(IO_PORT_DP, 0);
++    gpio_set_direction(IO_PORT_DP, 1);
++    gpio_set_pull_up(IO_PORT_DM, 0);
++    gpio_set_pull_down(IO_PORT_DM, 0);
++    gpio_set_direction(IO_PORT_DM, 1);
++    local_irq_enable();
++}
++
++/* Does not return. */
++#include "asm/wdt.h"
++void smcpad_enter_rom_download(void)
++{
++    wdt_close();                                            /* the ROM starts its own */
++    HELPER[0] = HELPER_MAGIC;
++    HELPER[1] = 0;
++    HELPER[2] = 0;
++    JL_TIMER5->CON = BIT(14);
++    JL_TIMER5->CNT = 0;
++    JL_TIMER5->PRD = 24000;
++    request_irq(IRQ_TIME5_IDX, 7, rom_helper, 0);
++    JL_TIMER5->CON = BIT(0);
++    local_irq_disable();
++    rom_download_ram();
++}
+diff --git a/fw/smcpad/arduino/api.symbols b/fw/smcpad/arduino/api.symbols
+--- a/fw/smcpad/arduino/api.symbols
++++ b/fw/smcpad/arduino/api.symbols
+@@ -25,6 +25,8 @@
+ smcpad_flash_erase_sector
+ smcpad_flash_program
+ smcpad_flash_copy_and_reset
++smcpad_enter_rom_download
++smcpad_usb_detach
+ smcpad_usb_log
+ boot_info
+ smcpad_gpio_mode

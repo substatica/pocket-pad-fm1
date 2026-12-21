@@ -106,6 +106,8 @@ extern uint32_t UPDATA_BEG;                     // kept across a reset: the upda
 int smcpad_flash_erase_sector(uint32_t addr, int attempts);                     // the base's core: smcpad_flash.c
 int smcpad_flash_program(uint32_t addr, const uint8_t *data, uint32_t len, int attempts);
 int smcpad_flash_copy_and_reset(uint32_t dst, uint32_t src, uint32_t len, uint32_t erase_len);
+void smcpad_enter_rom_download(void);                   // the base's core (patch 0007): does not return
+void smcpad_usb_detach(void);                           // the base's core (patch 0007): off the bus
 void smcpad_reset(void);                                                        // off USB, then a chip reset
 }
 static int flashErase(uint32_t a) { return smcpad_flash_erase_sector(a, 3) > 0 ? 0 : -1; }
@@ -340,7 +342,20 @@ static void takeColors(const uint8_t *c, int n) {
   }
 }
 
+// M-Flasher's "soft key" (F0 22 24 35 7D F7, as M-VAVE's firmwares and Felucca take it): restart into the chip's ROM
+// USB download mode, where M-Pad-Flasher (M-Flasher with the Pocket) backs up, restores and installs over the same
+// cable, with its loader (loader/). Only from the computer, never from an FM-1. The flash is not touched: with nothing
+// connecting, the pad starts this firmware again after about two minutes (patch 0007), as it does when switched off and on.
+static const uint8_t SOFT_KEY[] = { 0xF0, 0x22, 0x24, 0x35, 0x7D, 0xF7 };
+
 static void onSysEx(const uint8_t *m, int len, bool editor) {
+  if (editor && len == (int)sizeof SOFT_KEY && !memcmp(m, SOFT_KEY, sizeof SOFT_KEY)) {
+    sendNoteOffs();
+    delay(20);                                        // (let the note-offs leave)
+    smcpad_usb_detach();                              // off the bus, as the base's `J`: the computer finds the ROM as new
+    delay(500);
+    smcpad_enter_rom_download();
+  }
   if (len < 6 || m[1] != 0x7D || m[2] != 'P' || m[3] != 'P') return;
   const uint8_t *arg = m + 5;
   int args = len - 6;
