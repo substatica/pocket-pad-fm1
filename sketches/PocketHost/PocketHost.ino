@@ -29,7 +29,7 @@
 #include "update.h"
 #include "restore.h"
 
-const char FIRMWARE_VERSION[] = "1.2.0";        // Pocket Pad FM-1's; a release is tagged v<this>
+const char FIRMWARE_VERSION[] = "1.3.0";        // Pocket Pad FM-1's; a release is tagged v<this>
 
 enum { AT_OFF, AT_PAD, AT_CHANNEL };            // pressure: not sent, polyphonic aftertouch, channel aftertouch
 
@@ -117,6 +117,8 @@ static uint16_t chipKey() { return boot_info[7] & 0xFFFF; }
 static uint32_t takeCopyResult() { uint32_t v = UPDATA_BEG; if ((v & 0xFFFF0000u) == 0x5CD00000u) UPDATA_BEG = 0; return v; }
 static void copyAndReset(uint32_t dst, uint32_t src, uint32_t len, uint32_t erase) { smcpad_flash_copy_and_reset(dst, src, len, erase); }
 static void restartForRestore() { smcpad_reset(); }
+// off the bus, as the base's `J` (the computer finds the ROM as a new device), then into the ROM's download mode
+static void enterRomDownload() { smcpad_usb_detach(); delay(500); smcpad_enter_rom_download(); }
 #endif
 static fwupdate::Flash flashOps = { flashErase, flashProgram, flashRead, 0 };
 static fwupdate::Updater updater(flashOps);
@@ -343,8 +345,8 @@ static void takeColors(const uint8_t *c, int n) {
 }
 
 // M-Flasher's "soft key" (F0 22 24 35 7D F7, as M-VAVE's firmwares and Felucca take it): restart into the chip's ROM
-// USB download mode, where M-Pad-Flasher (M-Flasher with the Pocket) backs up, restores and installs over the same
-// cable, with its loader (loader/). Only from the computer, never from an FM-1. The flash is not touched: with nothing
+// USB download mode, where M-Pad-Flasher (M-Flasher with the Pocket) backs up and restores the whole flash over the
+// same cable, with its loader (loader/). Only from the computer, never from an FM-1. The flash is not touched: with nothing
 // connecting, the pad starts this firmware again after about two minutes (patch 0007), as it does when switched off and on.
 static const uint8_t SOFT_KEY[] = { 0xF0, 0x22, 0x24, 0x35, 0x7D, 0xF7 };
 
@@ -352,9 +354,7 @@ static void onSysEx(const uint8_t *m, int len, bool editor) {
   if (editor && len == (int)sizeof SOFT_KEY && !memcmp(m, SOFT_KEY, sizeof SOFT_KEY)) {
     sendNoteOffs();
     delay(20);                                        // (let the note-offs leave)
-    smcpad_usb_detach();                              // off the bus, as the base's `J`: the computer finds the ROM as new
-    delay(500);
-    smcpad_enter_rom_download();
+    enterRomDownload();
   }
   if (len < 6 || m[1] != 0x7D || m[2] != 'P' || m[3] != 'P') return;
   const uint8_t *arg = m + 5;

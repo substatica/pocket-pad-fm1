@@ -17,7 +17,7 @@ const skip = !fs.existsSync(bin) ? "no build/sim-PocketHost: run tests/build_sim
 const win = process.platform === "win32";
 const lin = (p) => (win ? p.replace(/^(\w):/, (_, d) => `/mnt/${d.toLowerCase()}`).replaceAll("\\", "/") : p);
 const HEAD = [0xf0, 0x7d, 0x50, 0x50];
-const hex = (m) => [...HEAD, ...m, 0xf7].map((x) => x.toString(16)).join(" ");
+const hex = (m) => (m.raw ?? [...HEAD, ...m, 0xf7]).map((x) => x.toString(16)).join(" ");   // { raw }: a whole message
 
 /** A simulated Pocket whose flash stays between runs; a run is a switching on. */
 class Pocket {
@@ -38,7 +38,8 @@ class Pocket {
     const answers = [];
     const sysex = lines.filter((l) => l.sysex).flatMap((l) => l.sysex);        // (in USB-MIDI's 3-byte pieces)
     for (let i = 0, e; (e = sysex.indexOf(0xf7, i)) >= 0; i = e + 1) answers.push(sysex.slice(i + 4, e));
-    return { answers, restarted: lines.some((l) => l.restart === "update"), frames: lines.filter((l) => l.pads) };
+    return { answers, restarted: lines.some((l) => l.restart === "update"), rom: lines.some((l) => l.restart === "rom-download"),
+      frames: lines.filter((l) => l.pads) };
   }
   info() {
     const [a] = this.run([[0x10]]).answers;
@@ -55,7 +56,7 @@ const update = (fw) => [U.beginMessage(fw), ...Array.from({ length: Math.ceil(fw
 
 test("before any update: protocol 1, no copy, its version, the room left", { skip }, () => {
   const i = new Pocket().info();
-  assert.deepEqual(i, { protocol: 1, last: 0, largest: 0x71000 - 0x30000, version: "1.2.0" });
+  assert.deepEqual(i, { protocol: 1, last: 0, largest: 0x71000 - 0x30000, version: "1.3.0" });
 });
 
 test("a whole update: every piece answered, then the copy and the restart; stored as the bootloader would", { skip }, () => {
@@ -122,4 +123,11 @@ test("an update that stops coming in is given up after 30 s: its lights go, a la
   const after = r.frames.filter((f) => f.t > 65600).at(-1).pads;
   assert.ok(after.join() !== progress.join() && after.some((c) => c && c !== 0x303030 && c !== 0x101010), "then the pads' own lights");
   assert.equal(r.restarted, false);
+});
+
+test("M-Pad-Flasher's soft key from the computer: into the ROM's download mode; anything like it: not", { skip }, () => {
+  const soft = [0xf0, 0x22, 0x24, 0x35, 0x7d, 0xf7];
+  assert.equal(new Pocket().run([{ raw: soft }]).rom, true);
+  assert.equal(new Pocket().run([{ raw: [0xf0, 0x22, 0x24, 0x35, 0x7c, 0xf7] }]).rom, false);
+  assert.equal(new Pocket().run([{ raw: [...soft.slice(0, 5), 0x00, 0xf7] }]).rom, false);
 });

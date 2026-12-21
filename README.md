@@ -37,6 +37,11 @@ it is your way back: from 1.2.0, the install page's last card puts the factory f
 works as well (your pad's calibration and Bluetooth data are never written); the other model's is refused, because the
 M-VAVE and Donner builds keep that data in different places. The flash page asks you to confirm you have saved yours.
 
+**If something goes wrong:** from 1.3.0, **[M-Pad-Flasher](https://github.com/substatica/m-pad-flasher/releases)**
+(Windows, macOS, Linux) backs up and restores the pad's whole flash over the same USB cable, and takes the flash page's
+backup ZIP as it is ([how](#download-mode-and-m-pad-flasher)). If the firmware does not start at all, hold the bottom
+row's two end pads while switching the pad on and flash it again from the flash page.
+
 **No warranty.** Pocket Pad FM-1 is provided as is (MIT licence). Its authors take no responsibility for errors, damaged or
 unusable pads, lost backups or any other mishap; installing, backing up and restoring are at your own risk.
 
@@ -46,7 +51,8 @@ Works on hardware. Both pads above were installed (with `tools/pocket.py`) and p
 work on a real pad. The flash page's install from the factory firmware passes its tests against a simulated pad but has
 not yet been run on a factory pad. Putting the factory firmware back (1.2.0) has worked on a real pad (the Donner, with
 `tools/midi_update.py restore`: the firmware read back identical to its backup) and passes its tests on a simulated flash,
-with a power cut at every step and with both real backups. [docs/PLAN.md](docs/PLAN.md) has the research and the open risks.
+with a power cut at every step and with both real backups. Download mode for M-Pad-Flasher (1.3.0) has backed up and
+restored both pads, an M-VAVE and a Donner. [docs/PLAN.md](docs/PLAN.md) has the research and the open risks.
 
 ## Licence and credits
 
@@ -242,6 +248,21 @@ bash tests/restore_test.sh [raw.bin]      # restore.h and the installer on a sim
 node --test tests/restore_midi_test.mjs   # the page's messages, the real sketch in the simulator, then the installer
 node --test tests/restore_web_test.mjs    # restore.js against the simulated Pocket of the web tests
 ```
+
+## Download mode and M-Pad-Flasher
+
+From 1.3.0, Pocket Pad FM-1 answers M-Flasher's soft key (`F0 22 24 35 7D F7`, from the computer only) by restarting
+into the BR25 chip's ROM USB download mode, "BR25 UBOOT1.00". There
+**[M-Pad-Flasher](https://github.com/substatica/m-pad-flasher/releases)**, a fork of
+[M-Flasher](https://github.com/jvitkauskas/m-flasher) with the pads added, reads and writes the whole 512 KiB flash
+with its own loader in the chip's RAM ([loader/](loader/), built by `tools/build_loader.sh`): a backup, or a restore
+of one, the flash page's ZIP included, every write checked by the chip's CRC32. A backup of another pad leaves this
+pad's own data (0x75000 up) as it is. With nothing connecting, the pad starts its firmware again after about two
+minutes; the flash is not touched until M-Pad-Flasher writes.
+
+Entering the ROM from a running firmware means undoing what a reset would (interrupts, hardware breakpoints, MMU,
+clocks): `patches/base/0007-rom-download-mode.patch`. The loader turns off the ROM's long-press reset on PB1, which
+the board holds low.
 
 ## Reading the host log
 

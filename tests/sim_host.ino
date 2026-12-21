@@ -116,6 +116,12 @@ static void copyAndReset(uint32_t dst, uint32_t src, uint32_t len, uint32_t eras
   fflush(stdout);
   exit(0);
 }
+// the soft key's download mode: the simulator has no ROM, so it says so and stops
+static void enterRomDownload() {
+  printf("{\"restart\":\"rom-download\"}\n");
+  fflush(stdout);
+  exit(0);
+}
 // the restore's restart: the installer runs next (tests/restore_test.cpp runs it on POCKET_FLASH)
 static void restartForRestore() {
   printf("{\"restart\":\"restore\"}\n");

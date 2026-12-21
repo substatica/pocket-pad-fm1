@@ -25,7 +25,7 @@ async function installedPad(view = fakeFactory()) {
   pad.raw.fill(0x42, 0x1000, 0x31000);                     // the bootloader and Pocket Pad FM-1
   pad.raw.fill(0x17, 0x71000, 0x72000);                    // its settings
   Object.assign(pad, { mode: "open" });
-  pad.fm.version = "1.2.0";
+  pad.fm.version = "1.3.0";
   return { pad, zip, raw, view };
 }
 const linkTo = (pad) => new PresetLink(...PresetLink.ports(pad.midiAccess()));

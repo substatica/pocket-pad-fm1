@@ -95,6 +95,7 @@ const TEXTS = {
       "<p class=\"small\">Referral links: a purchase through them supports this project, at no extra cost to you.</p>",
     footer: "Unofficial: not made or endorsed by M-VAVE or Donner. The bootloader is from " +
       "<a href=\"https://github.com/DRCRecoveryData/open-smc-pad-pocket\">open-smc-pad-pocket</a> (MIT). Source: <a href=\"https://github.com/substatica/pocket-pad-fm1\">github.com/substatica/pocket-pad-fm1</a> (MIT).",
+    rescue: "If something goes wrong: with Pocket Pad FM-1 1.3.0 or later on the pad, <a href=\"https://github.com/substatica/m-pad-flasher/releases\">M-Pad-Flasher</a> (Windows, macOS, Linux) backs up and restores the pad's whole flash over the USB cable, and puts the factory firmware back from the backup the flash page saved. If the firmware does not start at all, hold the two end pads of the bottom row while switching the pad on, and flash it again from the flash page.",
     disclaimer: "No warranty: Pocket Pad FM-1 is provided as is. Its authors take no responsibility for errors, damaged or unusable pads, lost backups or any other mishap; installing, backing up and restoring are at your own risk.",
     // ------------------------------------------------------------------ manual
     manual: "Manual",
@@ -225,6 +226,7 @@ const TEXTS = {
       "<p class=\"small\">紹介リンクです。ここから購入すると、価格はそのままでこのプロジェクトの支援になります。</p>",
     footer: "非公式：M-VAVE や Donner によるもの・承認を受けたものではありません。ブートローダーは " +
       "<a href=\"https://github.com/DRCRecoveryData/open-smc-pad-pocket\">open-smc-pad-pocket</a>（MIT）のものです。ソースコード：<a href=\"https://github.com/substatica/pocket-pad-fm1\">github.com/substatica/pocket-pad-fm1</a>（MIT）",
+    rescue: "うまくいかないときは：パッドに Pocket Pad FM-1 1.3.0 以降が入っていれば、<a href=\"https://github.com/substatica/m-pad-flasher/releases\">M-Pad-Flasher</a>（Windows・macOS・Linux）で USB ケーブル経由でパッドのフラッシュ全体をバックアップ・復元でき、書き込みページで保存したバックアップから工場出荷時のファームウェアにも戻せます。ファームウェアがまったく起動しないときは、下の段の両端のパッドを押しながら電源を入れ、書き込みページからもう一度書き込んでください。",
     disclaimer: "無保証：Pocket Pad FM-1 は現状のまま提供されます。作者は、エラー、パッドの故障や使用不能、バックアップの紛失、その他いかなる不具合についても責任を負いません。インストール、バックアップ、工場出荷時への復元はすべて自己責任で行ってください。",
     manual: "マニュアル",
     mIntro: "Pocket Pad FM-1 はパッドを USB ホストにします。USB ケーブルで FM-1 につなぐと、パッドで演奏できます。コンピュータにつなげば、ふつうの USB MIDI パッドです。",
